@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Builds dist/Portablr-<version>-<arch>.AppImage for the architecture of the
+# machine it runs on (x86_64 or aarch64), bundling GTK 4 and libadwaita.
+#
+# Requirements: a Rust toolchain, the GTK 4 / libadwaita development packages,
+# curl, file and patchelf. CI runs it on Ubuntu 24.04 so the AppImage works on
+# any distribution with glibc 2.39 or newer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ARCH="$(uname -m)"
+APP_ID="io.github.balthier82.Portablr"
+VERSION="$(grep -m1 '^version' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
+WORK="$ROOT/target/appimage-$ARCH"
+APPDIR="$WORK/AppDir"
+TOOLS="$WORK/tools"
+DIST="$ROOT/dist"
+
+case "$ARCH" in
+  x86_64|aarch64) ;;
+  *) echo "unsupported architecture: $ARCH" >&2; exit 1 ;;
+esac
+
+echo "==> Building Portablr $VERSION for $ARCH"
+cargo build --release --locked --manifest-path "$ROOT/Cargo.toml"
+
+rm -rf "$APPDIR"
+mkdir -p "$TOOLS" "$DIST" \
+  "$APPDIR/usr/bin" \
+  "$APPDIR/usr/share/applications" \
+  "$APPDIR/usr/share/metainfo" \
+  "$APPDIR/usr/share/icons/hicolor/scalable/apps"
+
+install -m755 "$ROOT/target/release/portablr" "$APPDIR/usr/bin/portablr"
+install -m644 "$ROOT/data/$APP_ID.desktop" "$APPDIR/usr/share/applications/"
+install -m644 "$ROOT/data/$APP_ID.metainfo.xml" "$APPDIR/usr/share/metainfo/"
+install -m644 "$ROOT/data/icons/hicolor/scalable/apps/$APP_ID.svg" \
+  "$APPDIR/usr/share/icons/hicolor/scalable/apps/"
+
+# Symbolic icons used by the interface, for hosts without the Adwaita theme.
+if [ -d /usr/share/icons/Adwaita ]; then
+  mkdir -p "$APPDIR/usr/share/icons/Adwaita"
+  cp -r /usr/share/icons/Adwaita/index.theme "$APPDIR/usr/share/icons/Adwaita/"
+  for dir in /usr/share/icons/Adwaita/symbolic /usr/share/icons/Adwaita/scalable; do
+    [ -d "$dir" ] && cp -r "$dir" "$APPDIR/usr/share/icons/Adwaita/"
+  done
+fi
+
+fetch() {
+  local url="$1" file="$TOOLS/$2"
+  if [ ! -x "$file" ]; then
+    echo "==> Downloading $2"
+    curl -fsSL --retry 3 -o "$file" "$url"
+    chmod +x "$file"
+  fi
+}
+fetch "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-$ARCH.AppImage" "linuxdeploy-$ARCH.AppImage"
+fetch "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh" "linuxdeploy-plugin-gtk.sh"
+
+export APPIMAGE_EXTRACT_AND_RUN=1
+export DEPLOY_GTK_VERSION=4
+export ARCH
+export LDAI_OUTPUT="$DIST/Portablr-$VERSION-$ARCH.AppImage"
+export LDAI_UPDATE_INFORMATION="gh-releases-zsync|balthier82|portablr|latest|Portablr-*-$ARCH.AppImage.zsync"
+export PATH="$TOOLS:$PATH"
+
+cd "$WORK"
+"$TOOLS/linuxdeploy-$ARCH.AppImage" \
+  --appdir "$APPDIR" \
+  --desktop-file "$APPDIR/usr/share/applications/$APP_ID.desktop" \
+  --icon-file "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg" \
+  --plugin gtk \
+  --output appimage
+
+# linuxdeploy writes the .zsync file next to the working directory.
+if compgen -G "$WORK/*.zsync" >/dev/null; then
+  mv "$WORK"/*.zsync "$DIST/"
+fi
+echo "==> Ready: $LDAI_OUTPUT"
