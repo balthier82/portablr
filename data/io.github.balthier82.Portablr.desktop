@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Portablr
+GenericName=AppImage Store
+Comment=Browse, download and manage AppImages
+Exec=portablr
+Icon=io.github.balthier82.Portablr
+Terminal=false
+Categories=GTK;GNOME;Utility;
+Keywords=AppImage;AppImageHub;store;apps;download;portable;
+StartupNotify=true
+X-AppImage-Name=Portablr

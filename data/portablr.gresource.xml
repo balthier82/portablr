@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/balthier82/Portablr">
+    <file>style.css</file>
+    <file>icons/hicolor/scalable/apps/io.github.balthier82.Portablr.svg</file>
+  </gresource>
+</gresources>
