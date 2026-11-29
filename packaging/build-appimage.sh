@@ -56,24 +56,34 @@ fetch() {
 }
 fetch "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-$ARCH.AppImage" "linuxdeploy-$ARCH.AppImage"
 fetch "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh" "linuxdeploy-plugin-gtk.sh"
+fetch "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage" "appimagetool-$ARCH.AppImage"
 
 export APPIMAGE_EXTRACT_AND_RUN=1
 export DEPLOY_GTK_VERSION=4
 export ARCH
-export LDAI_OUTPUT="$DIST/Portablr-$VERSION-$ARCH.AppImage"
-export LDAI_UPDATE_INFORMATION="gh-releases-zsync|balthier82|portablr|latest|Portablr-*-$ARCH.AppImage.zsync"
 export PATH="$TOOLS:$PATH"
+OUTPUT="$DIST/Portablr-$VERSION-$ARCH.AppImage"
 
+# 1. Collect the libraries (GTK 4, libadwaita and their dependencies) as a
+#    fallback for systems that do not have them.
 cd "$WORK"
 "$TOOLS/linuxdeploy-$ARCH.AppImage" \
   --appdir "$APPDIR" \
   --desktop-file "$APPDIR/usr/share/applications/$APP_ID.desktop" \
   --icon-file "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  --plugin gtk \
-  --output appimage
+  --custom-apprun "$ROOT/packaging/AppRun" \
+  --plugin gtk
 
-# linuxdeploy writes the .zsync file next to the working directory.
-if compgen -G "$WORK/*.zsync" >/dev/null; then
-  mv "$WORK"/*.zsync "$DIST/"
+# 2. No RPATH on the program: AppRun decides between host and bundled
+#    libraries through LD_LIBRARY_PATH.
+patchelf --remove-rpath "$APPDIR/usr/bin/portablr"
+
+# 3. Pack the AppDir.
+rm -f "$OUTPUT" "$OUTPUT.zsync"
+"$TOOLS/appimagetool-$ARCH.AppImage" \
+  -u "gh-releases-zsync|balthier82|portablr|latest|Portablr-*-$ARCH.AppImage.zsync" \
+  "$APPDIR" "$OUTPUT"
+if [ -f "$WORK/$(basename "$OUTPUT").zsync" ]; then
+  mv "$WORK/$(basename "$OUTPUT").zsync" "$DIST/"
 fi
-echo "==> Ready: $LDAI_OUTPUT"
+echo "==> Ready: $OUTPUT"

@@ -64,8 +64,12 @@ chmod +x Portablr-*-x86_64.AppImage
 ./Portablr-*-x86_64.AppImage
 ```
 
-The AppImage bundles GTK 4 and libadwaita and runs on any distribution with
-glibc 2.39 or newer (Ubuntu 24.04, Fedora 40, Debian 13 and later).
+The AppImage uses the GTK 4 and libadwaita of your system when they are
+available, so Portablr follows your desktop's style, accent colour and fonts
+like any other GNOME app. On systems without them it falls back to the copies
+bundled in the AppImage (set `PORTABLR_BUNDLED_LIBS=1` to force them). It runs
+on any distribution with glibc 2.39 or newer (Ubuntu 24.04, Fedora 40,
+Debian 13 and later).
 
 ## Building from source
 

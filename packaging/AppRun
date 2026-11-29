@@ -1,0 +1,51 @@
+#!/bin/sh
+# Portablr AppImage entry point.
+#
+# Portablr prefers the GTK 4 and libadwaita of the host system, so it looks
+# and behaves like every other GNOME app (style, accent colour, fonts, icons).
+# The libraries bundled in the AppImage are used only when the host ones are
+# missing or too old.
+#
+# PORTABLR_BUNDLED_LIBS=1 forces the bundled libraries, =0 forces the host ones.
+
+HERE="$(dirname "$(readlink -f "$0")")"
+export APPDIR="${APPDIR:-$HERE}"
+BIN="$HERE/usr/bin/portablr"
+
+use_bundled() {
+    case "${PORTABLR_BUNDLED_LIBS:-}" in
+        1) return 0 ;;
+        0) return 1 ;;
+    esac
+    # LD_BIND_NOW resolves every symbol at load time: this fails at once when
+    # a host library is missing or older than the one Portablr was built with.
+    if LD_BIND_NOW=1 "$BIN" --version >/dev/null 2>&1; then
+        return 1
+    fi
+    return 0
+}
+
+# Restores a variable to the value the user had before the hooks ran.
+restore() {
+    name="$1"; was_set="$2"; value="$3"
+    if [ -n "$was_set" ]; then
+        export "$name=$value"
+    else
+        unset "$name"
+    fi
+}
+
+if use_bundled; then
+    export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    theme_set="${GTK_THEME+x}"; theme="${GTK_THEME:-}"
+    backend_set="${GDK_BACKEND+x}"; backend="${GDK_BACKEND:-}"
+    for hook in "$HERE"/apprun-hooks/*.sh; do
+        [ -f "$hook" ] && . "$hook"
+    done
+    # The GTK hook forces a theme (unsupported by libadwaita) and the X11
+    # backend (the app works natively on Wayland): keep the user's choice.
+    restore GTK_THEME "$theme_set" "$theme"
+    restore GDK_BACKEND "$backend_set" "$backend"
+fi
+
+exec "$BIN" "$@"
