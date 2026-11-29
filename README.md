@@ -82,6 +82,17 @@ cargo run --release
 cargo test
 ```
 
+For development, `portablr-cmd.py run` builds and starts the debug build with
+backtraces enabled:
+
+```sh
+./portablr-cmd.py run                   # debug build
+./portablr-cmd.py run --inspector       # with the GTK Inspector
+./portablr-cmd.py run --lang ja         # force an interface language
+./portablr-cmd.py run --sandbox         # throw-away settings, cache and folders
+./portablr-cmd.py run --verbose         # GLib/GTK debug messages
+```
+
 To build the AppImage for the current machine (the result goes to `dist/`):
 
 ```sh

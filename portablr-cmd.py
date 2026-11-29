@@ -8,6 +8,8 @@
     ./portablr-cmd.py status               show the latest release workflow runs
     ./portablr-cmd.py publish              turn the draft release of the current version into a public one
     ./portablr-cmd.py appimage             build the AppImage for this machine locally (into dist/)
+    ./portablr-cmd.py run                  build and start the app in debug mode
+    ./portablr-cmd.py run --inspector --lang it --sandbox
 
 The AppImages (x86_64 and aarch64) are built by GitHub Actions
 (.github/workflows/release.yml) whenever a v* tag is pushed; the workflow
@@ -15,6 +17,7 @@ attaches them to a draft release.
 """
 import argparse
 import datetime
+import os
 import re
 import shutil
 import subprocess
@@ -254,6 +257,47 @@ class GitHubRelease:
         self.console.step(f"Published {tag}")
 
 
+class DebugRunner:
+    """Builds and starts Portablr with debugging aids switched on."""
+
+    SANDBOX = ROOT / "target" / "debug-home"
+
+    def __init__(self, shell, console):
+        self.shell = shell
+        self.console = console
+
+    def run(self, release=False, inspector=False, verbose=False, lang=None, sandbox=False, args=()):
+        self.shell.require("cargo")
+        env = dict(os.environ, RUST_BACKTRACE="1")
+        if inspector:
+            env["GTK_DEBUG"] = "interactive"
+        if verbose:
+            env["G_MESSAGES_DEBUG"] = "all"
+        if lang:
+            # LANGUAGE wins over LANG/LC_* in the language lookup.
+            env["LANGUAGE"] = lang
+        if sandbox:
+            # Throw-away XDG folders: the real settings, cache, app menu and
+            # ~/Applications stay untouched.
+            for variable, folder in (("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
+                                     ("XDG_DATA_HOME", "data")):
+                path = self.SANDBOX / folder
+                path.mkdir(parents=True, exist_ok=True)
+                env[variable] = str(path)
+            settings = self.SANDBOX / "config" / "portablr" / "settings.json"
+            if not settings.exists():
+                settings.parent.mkdir(parents=True, exist_ok=True)
+                settings.write_text('{"download_dir": "%s"}\n' % (self.SANDBOX / "Applications"), encoding="utf-8")
+            self.console.info(f"sandbox: {self.SANDBOX}")
+        command = ["cargo", "run"] + (["--release"] if release else []) + (["--", *args] if args else [])
+        self.console.step("Starting Portablr" + (" (release build)" if release else " (debug build)"))
+        self.console.info("$ " + " ".join(command))
+        try:
+            return subprocess.call(command, cwd=ROOT, env=env)
+        except KeyboardInterrupt:
+            return 130
+
+
 class PortablrCommand:
     def __init__(self):
         self.console = Console()
@@ -261,6 +305,7 @@ class PortablrCommand:
         self.version = ProjectVersion(self.console)
         self.git = Git(self.shell, self.console)
         self.release = GitHubRelease(self.shell, self.console, self.git, self.version)
+        self.debug = DebugRunner(self.shell, self.console)
 
     def parser(self):
         parser = argparse.ArgumentParser(prog="portablr-cmd.py", description=f"{APP_NAME} versioning and releases")
@@ -283,6 +328,13 @@ class PortablrCommand:
         publish = commands.add_parser("publish", help="publish the draft release of the current version")
         publish.add_argument("--force", action="store_true", help="answer yes to every confirmation")
         commands.add_parser("appimage", help="build the AppImage for this machine into dist/")
+        run = commands.add_parser("run", help="build and start the app in debug mode")
+        run.add_argument("--release", action="store_true", help="optimised build instead of the debug one")
+        run.add_argument("--inspector", action="store_true", help="open the GTK Inspector")
+        run.add_argument("--verbose", action="store_true", help="print GLib/GTK debug messages")
+        run.add_argument("--lang", help="interface language, e.g. it, ja, ar, zh_TW")
+        run.add_argument("--sandbox", action="store_true",
+                         help="use throw-away settings, cache and folders under target/debug-home")
         return parser
 
     def run(self, argv):
@@ -299,6 +351,9 @@ class PortablrCommand:
             ("Draft GitHub release (AppImages built by GitHub Actions)", lambda: self.release.draft()),
             ("Release workflow status", self.release.status),
             ("Publish the draft release", self.release.publish),
+            ("Run the app in debug mode", lambda: self.debug.run(
+                inspector=self.console.confirm("Open the GTK Inspector?", False),
+                sandbox=self.console.confirm("Use a throw-away sandbox home?", False))),
             ("Build the AppImage locally", self.build_appimage),
             ("Quit", lambda: None),
         ]
@@ -346,6 +401,10 @@ class PortablrCommand:
 
     def command_appimage(self, arguments):
         self.build_appimage()
+
+    def command_run(self, arguments):
+        return self.debug.run(arguments.release, arguments.inspector, arguments.verbose,
+                              arguments.lang, arguments.sandbox)
 
 
 if __name__ == "__main__":
