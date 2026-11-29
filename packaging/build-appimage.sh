@@ -71,14 +71,21 @@ cd "$WORK"
   --appdir "$APPDIR" \
   --desktop-file "$APPDIR/usr/share/applications/$APP_ID.desktop" \
   --icon-file "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  --custom-apprun "$ROOT/packaging/AppRun" \
   --plugin gtk
 
-# 2. No RPATH on the program: AppRun decides between host and bundled
+# 2. Our launcher must be the entry point. With plugin hooks, linuxdeploy
+#    generates an AppRun that always sources them (forcing GTK_THEME, the X11
+#    backend and the bundled data folders); ours sources them only when the
+#    bundled libraries are actually used.
+rm -f "$APPDIR/AppRun" "$APPDIR/AppRun.wrapped"
+install -m755 "$ROOT/packaging/AppRun" "$APPDIR/AppRun"
+cmp -s "$ROOT/packaging/AppRun" "$APPDIR/AppRun" || { echo "AppRun was not replaced" >&2; exit 1; }
+
+# 3. No RPATH on the program: AppRun decides between host and bundled
 #    libraries through LD_LIBRARY_PATH.
 patchelf --remove-rpath "$APPDIR/usr/bin/portablr"
 
-# 3. Pack the AppDir.
+# 4. Pack the AppDir.
 rm -f "$OUTPUT" "$OUTPUT.zsync"
 "$TOOLS/appimagetool-$ARCH.AppImage" \
   -u "gh-releases-zsync|balthier82|portablr|latest|Portablr-*-$ARCH.AppImage.zsync" \
