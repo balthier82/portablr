@@ -112,6 +112,7 @@ jobs:
           sleep 5
           import -window root screenshot.png || true
           cat portablr.log
+          if grep -q "panicked" portablr.log; then echo "::error::Portablr crashed"; exit 1; fi
           grep -q "bundled libraries and C library" portablr.log \
             || { echo "::error::the bundled C library was not used"; exit 1; }
           [ "$found" = yes ] || { echo "::error::no Portablr window within 30 seconds"; exit 1; }

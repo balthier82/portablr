@@ -73,7 +73,7 @@ pub async fn fetch_to_file(
     let partial = dir.join(format!(".{file_name}.part"));
 
     let result = async {
-        let mut response = runtime::http().get(url).send().await?;
+        let mut response = runtime::http()?.get(url).send().await?;
         if !response.status().is_success() {
             return Err(Error::Http(response.status().as_u16()));
         }

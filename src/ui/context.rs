@@ -127,8 +127,9 @@ where
 {
     let handle = crate::core::runtime::runtime().spawn(future);
     glib::spawn_future_local(async move {
-        if let Ok(value) = handle.await {
-            done(value);
+        match handle.await {
+            Ok(value) => done(value),
+            Err(error) => glib::g_critical!("portablr", "background task failed: {error}"),
         }
     });
 }
@@ -139,8 +140,9 @@ pub fn spawn_blocking<T: Send + 'static>(
 ) {
     let handle = crate::core::runtime::runtime().spawn_blocking(work);
     glib::spawn_future_local(async move {
-        if let Ok(value) = handle.await {
-            done(value);
+        match handle.await {
+            Ok(value) => done(value),
+            Err(error) => glib::g_critical!("portablr", "background task failed: {error}"),
         }
     });
 }

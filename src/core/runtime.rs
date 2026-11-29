@@ -21,13 +21,19 @@ pub fn runtime() -> &'static Runtime {
     })
 }
 
-pub fn http() -> &'static reqwest::Client {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
-        reqwest::Client::builder()
-            .user_agent(concat!("Portablr/", env!("CARGO_PKG_VERSION")))
-            .connect_timeout(Duration::from_secs(15))
-            .build()
-            .expect("the HTTP client must build")
-    })
+/// The shared HTTP client. Building it can fail, for example on a system
+/// without CA certificates: that is reported as an ordinary network error so
+/// the app falls back to its offline data instead of crashing.
+pub fn http() -> crate::core::error::Result<&'static reqwest::Client> {
+    static CLIENT: OnceLock<Result<reqwest::Client, String>> = OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::Client::builder()
+                .user_agent(concat!("Portablr/", env!("CARGO_PKG_VERSION")))
+                .connect_timeout(Duration::from_secs(15))
+                .build()
+                .map_err(|error| format!("cannot set up secure connections: {error}"))
+        })
+        .as_ref()
+        .map_err(|message| crate::core::error::Error::msg(message.clone()))
 }

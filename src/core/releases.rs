@@ -101,7 +101,7 @@ pub fn source_for_url(url: &str) -> Option<Box<dyn ReleaseSource>> {
 }
 
 async fn get_json<T: for<'de> Deserialize<'de>>(url: &str) -> Result<T> {
-    let mut request = runtime::http()
+    let mut request = runtime::http()?
         .get(url)
         .header("Accept", "application/json");
     if url.starts_with("https://api.github.com/") {

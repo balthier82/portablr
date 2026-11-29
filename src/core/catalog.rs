@@ -409,7 +409,7 @@ pub struct RemoteCatalog;
 
 impl CatalogSource for RemoteCatalog {
     async fn fetch(&self) -> Result<Vec<u8>> {
-        let response = runtime::http().get(FEED_URL).send().await?;
+        let response = runtime::http()?.get(FEED_URL).send().await?;
         if !response.status().is_success() {
             return Err(Error::Http(response.status().as_u16()));
         }

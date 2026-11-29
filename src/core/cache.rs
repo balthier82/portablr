@@ -19,7 +19,7 @@ pub async fn image_bytes(url: &str) -> Result<Vec<u8>> {
             return Ok(bytes);
         }
     }
-    let response = runtime::http().get(url).send().await?;
+    let response = runtime::http()?.get(url).send().await?;
     if !response.status().is_success() {
         return Err(Error::Http(response.status().as_u16()));
     }
