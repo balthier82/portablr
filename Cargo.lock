@@ -1289,7 +1289,7 @@ dependencies = [
 
 [[package]]
 name = "portablr"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "async-channel",
  "glib-build-tools",
