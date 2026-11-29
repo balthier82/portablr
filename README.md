@@ -1,0 +1,183 @@
+<div align="center">
+
+<img src="data/icons/hicolor/scalable/apps/io.github.balthier82.Portablr.svg" width="128" height="128" alt="Portablr icon">
+
+# Portablr
+
+**Browse, download and manage AppImages — the GNOME way.**
+
+[![CI](https://github.com/balthier82/portablr/actions/workflows/ci.yml/badge.svg)](https://github.com/balthier82/portablr/actions/workflows/ci.yml)
+[![Release](https://github.com/balthier82/portablr/actions/workflows/release.yml/badge.svg)](https://github.com/balthier82/portablr/actions/workflows/release.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+</div>
+
+Portablr is a native GNOME app for the [AppImageHub](https://www.appimagehub.com)
+catalog. Discover thousands of portable Linux apps, download the AppImage that
+fits your machine and keep your collection tidy — without leaving your desktop.
+
+It is written in Rust with GTK 4 and libadwaita, follows the GNOME Human
+Interface Guidelines and adapts to any window size, from a phone-sized panel to
+a large monitor.
+
+![Explore](docs/screenshots/explore.png)
+
+## Features
+
+- **Explore** the whole AppImageHub catalog: a home page with featured apps and
+  daily-changing picks per category, a category sidebar, and a fast grid or list
+  view for thousands of apps.
+- **Search** everywhere with <kbd>Ctrl</kbd>+<kbd>F</kbd> (or just start typing).
+- **App details** with screenshots, description, license, developers and links.
+- **Smart downloads**: Portablr reads the releases of the project on GitHub,
+  Codeberg or GitLab, lists the AppImage files of each version and preselects
+  the one built for your CPU architecture. Downloads run in the background with
+  progress, cancel and retry, and end with a desktop notification.
+- **Library** of the AppImages in your download folder (kept in sync
+  automatically): run them, add them to the app menu with their own icon,
+  remove them from the menu, or delete them.
+- **Portable mode**: optionally run each AppImage with its own `.home` and/or
+  `.config` folder next to the file.
+- **Works offline**: the catalog and images are cached; when the network is
+  down the last saved catalog is shown.
+- **Light and dark style**, following the system or forced from Preferences.
+- **50 languages**, including all major European languages, Simplified and
+  Traditional Chinese, Japanese, Korean, Arabic, Hebrew and Persian (with
+  right-to-left layout). The language follows the system and can be changed in
+  Preferences.
+
+| Category | App details | Download |
+| :---: | :---: | :---: |
+| ![Category](docs/screenshots/category.png) | ![App details](docs/screenshots/details.png) | ![Download](docs/screenshots/download.png) |
+
+## Installation
+
+Download the AppImage for your architecture from the
+[latest release](https://github.com/balthier82/portablr/releases/latest):
+
+| Architecture | File |
+| --- | --- |
+| x86_64 (Intel / AMD) | `Portablr-<version>-x86_64.AppImage` |
+| aarch64 (ARM 64-bit) | `Portablr-<version>-aarch64.AppImage` |
+
+```sh
+chmod +x Portablr-*-x86_64.AppImage
+./Portablr-*-x86_64.AppImage
+```
+
+The AppImage bundles GTK 4 and libadwaita and runs on any distribution with
+glibc 2.39 or newer (Ubuntu 24.04, Fedora 40, Debian 13 and later).
+
+## Building from source
+
+Requirements: Rust 1.85 or newer, GTK ≥ 4.14 and libadwaita ≥ 1.5 development
+files.
+
+```sh
+# Fedora
+sudo dnf install gtk4-devel libadwaita-devel
+# Debian / Ubuntu
+sudo apt install libgtk-4-dev libadwaita-1-dev
+
+cargo run --release
+cargo test
+```
+
+To build the AppImage for the current machine (the result goes to `dist/`):
+
+```sh
+packaging/build-appimage.sh
+```
+
+## Where Portablr keeps its files
+
+| What | Default location |
+| --- | --- |
+| Downloaded AppImages | `~/Applications` |
+| App menu entries | `~/.local/share/applications/portablr-*.desktop` |
+| App icons | `~/.local/share/icons/hicolor/*/apps/portablr-*` |
+| Preferences | `~/.config/portablr/settings.json` |
+| Integration registry | `~/.local/share/portablr/integrations.json` |
+| Catalog and image cache | `~/.cache/portablr` |
+
+All folders except the last three can be changed in Preferences.
+
+## Architecture
+
+The code is split into a toolkit-independent core and a thin UI layer:
+
+```
+src/
+├── core/                 business logic, no GTK (unit tested)
+│   ├── catalog.rs        AppImageHub feed model + caching proxy
+│   ├── categories.rs     freedesktop categories → app sections
+│   ├── releases.rs       GitHub / Codeberg / GitLab release sources
+│   ├── download.rs       streaming downloads, download state
+│   ├── integration.rs    app menu integration, icon lookup chain
+│   ├── desktop_entry.rs  .desktop rewriting
+│   ├── launcher.rs       starting AppImages
+│   ├── library.rs        scanning the download folder
+│   ├── i18n.rs           embedded translations
+│   └── …
+└── ui/                   libadwaita interface
+    ├── window.rs         main window, actions, adaptive layout
+    ├── explore.rs        catalog browsing
+    ├── details.rs        app page
+    ├── release_dialog.rs release and file picker
+    ├── downloads.rs      download manager and page
+    ├── library.rs        installed AppImages
+    └── preferences.rs
+```
+
+Design patterns are used where they make the code simpler, not for their own
+sake:
+
+| Pattern | Where | Why |
+| --- | --- | --- |
+| Singleton | `core::runtime` | one async runtime and one HTTP client for the whole process |
+| Proxy | `CachedCatalog`, `core::cache` | transparent disk cache and offline fallback |
+| Factory Method | `releases::source_for` | picks the release source for a project link |
+| Strategy | `launcher::LaunchStrategy` | direct launch or `flatpak-spawn --host` |
+| Chain of Responsibility | `integration::IconHandler` | icon lookup: icon theme → AppDir root → `.DirIcon` |
+| Builder | `DesktopEntryBuilder` | step-by-step rewriting of desktop files |
+| Observer | `DownloadManager` | page, badge, notifications and library react to downloads |
+| Flyweight | `ui::textures::TextureCache` | one shared texture per icon |
+| State | `DownloadState` | each download state carries only its own data |
+| Mediator | `ui::context::Context` | pages communicate through shared events, never directly |
+
+## Translations
+
+Translations live in `i18n/<language>.json`: each file maps the English text to
+the translated text and is embedded in the binary at build time, so the
+AppImage needs no locale files. To add or fix a language, edit or create the
+file and run `cargo test` (it checks that every placeholder such as `{name}` is
+preserved).
+
+## Releasing
+
+`portablr-cmd.py` handles versions and releases:
+
+```sh
+./portablr-cmd.py                     # interactive menu
+./portablr-cmd.py bump patch --push   # bump, commit, tag vX.Y.Z and push
+./portablr-cmd.py status              # follow the release workflow
+./portablr-cmd.py release --draft     # make sure the draft release exists
+./portablr-cmd.py publish             # publish the draft
+```
+
+Pushing a `v*` tag starts the **Release** GitHub Actions workflow, which builds
+the x86_64 and aarch64 AppImages on native runners and attaches them, with
+their `.zsync` files and a `SHA256SUMS` file, to a draft release.
+
+## Credits
+
+Portablr was developed with the help of [Claude](https://www.anthropic.com/claude),
+Anthropic's AI assistant.
+
+The app catalog, icons and screenshots come from
+[AppImageHub](https://www.appimagehub.com) and the respective projects.
+
+## License
+
+Portablr is free software, released under the
+[GNU General Public License v3.0 or later](LICENSE).
