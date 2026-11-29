@@ -8,6 +8,23 @@ fn main() {
         "portablr.gresource",
     );
     embed_translations();
+    embed_catalog_snapshot();
+}
+
+/// Embeds a gzip-compressed copy of the catalog when
+/// `PORTABLR_CATALOG_SNAPSHOT` points to one (release builds do this), so the
+/// first start without a network connection still shows apps.
+fn embed_catalog_snapshot() {
+    println!("cargo:rerun-if-env-changed=PORTABLR_CATALOG_SNAPSHOT");
+    let out = Path::new(&std::env::var("OUT_DIR").unwrap()).join("catalog_snapshot.rs");
+    let code = match std::env::var("PORTABLR_CATALOG_SNAPSHOT") {
+        Ok(file) if Path::new(&file).is_file() => {
+            println!("cargo:rerun-if-changed={file}");
+            format!("pub static SNAPSHOT: Option<&[u8]> = Some(include_bytes!({file:?}));\n")
+        }
+        _ => "pub static SNAPSHOT: Option<&[u8]> = None;\n".to_owned(),
+    };
+    std::fs::write(out, code).unwrap();
 }
 
 /// Embeds every `i18n/<code>.json` file into the binary, so the AppImage needs

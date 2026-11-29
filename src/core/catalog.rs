@@ -464,10 +464,28 @@ impl<S: CatalogSource> CachedCatalog<S> {
             }
             Err(network_error) => match tokio::fs::read(&self.file).await {
                 Ok(bytes) => Catalog::parse(&bytes, Origin::StaleCache),
-                Err(_) => Err(network_error),
+                Err(_) => bundled_snapshot().unwrap_or(Err(network_error)),
             },
         }
     }
+}
+
+mod snapshot {
+    include!(concat!(env!("OUT_DIR"), "/catalog_snapshot.rs"));
+}
+
+/// The catalog copy embedded at build time, if any.
+fn bundled_snapshot() -> Option<Result<Catalog>> {
+    use std::io::Read;
+    let compressed = snapshot::SNAPSHOT?;
+    let mut bytes = Vec::new();
+    if flate2::read::GzDecoder::new(compressed)
+        .read_to_end(&mut bytes)
+        .is_err()
+    {
+        return None;
+    }
+    Some(Catalog::parse(&bytes, Origin::StaleCache))
 }
 
 #[cfg(test)]
