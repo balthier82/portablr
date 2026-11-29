@@ -3,10 +3,11 @@
 #
 # Portablr prefers the GTK 4 and libadwaita of the host system, so it looks
 # and behaves like every other GNOME app (style, accent colour, fonts, icons).
-# The libraries bundled in the AppImage are used only when the host ones are
-# missing or too old.
+# The libraries bundled in the AppImage, including the C library, are used only
+# when the host ones are missing or too old.
 #
 # PORTABLR_BUNDLED_LIBS=1 forces the bundled libraries, =0 forces the host ones.
+# PORTABLR_DEBUG=1 prints which ones are used.
 
 HERE="$(dirname "$(readlink -f "$0")")"
 export APPDIR="${APPDIR:-$HERE}"
@@ -35,8 +36,12 @@ restore() {
     fi
 }
 
+say() {
+    [ -n "${PORTABLR_DEBUG:-}" ] && echo "Portablr: $*" >&2
+    return 0
+}
+
 if use_bundled; then
-    export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     theme_set="${GTK_THEME+x}"; theme="${GTK_THEME:-}"
     backend_set="${GDK_BACKEND+x}"; backend="${GDK_BACKEND:-}"
     for hook in "$HERE"/apprun-hooks/*.sh; do
@@ -46,6 +51,20 @@ if use_bundled; then
     # backend (the app works natively on Wayland): keep the user's choice.
     restore GTK_THEME "$theme_set" "$theme"
     restore GDK_BACKEND "$backend_set" "$backend"
+
+    # The AppImage ships its own C library: start the program through the
+    # bundled dynamic loader. --library-path applies to Portablr only, so the
+    # programs it starts (AppImages, the browser) use the host libraries.
+    for loader in "$HERE"/usr/lib/ld-linux*.so.*; do
+        if [ -x "$loader" ]; then
+            say "using the bundled libraries and C library"
+            exec "$loader" --library-path "$HERE/usr/lib" "$BIN" "$@"
+        fi
+    done
+    say "using the bundled libraries"
+    export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+else
+    say "using the host libraries"
 fi
 
 exec "$BIN" "$@"

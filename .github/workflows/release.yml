@@ -24,8 +24,8 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
+          sudo apt-get update -o Acquire::Retries=5
+          sudo apt-get install -y -o Acquire::Retries=5 libgtk-4-dev libadwaita-1-dev
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -52,9 +52,9 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev adwaita-icon-theme \
-            librsvg2-common file patchelf desktop-file-utils zsync
+          sudo apt-get update -o Acquire::Retries=5
+          sudo apt-get install -y -o Acquire::Retries=5 libgtk-4-dev libadwaita-1-dev \
+            adwaita-icon-theme librsvg2-common librsvg2-bin file patchelf desktop-file-utils zsync
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -67,9 +67,67 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  smoke-test:
+    # Reproduces the AppImageHub test: the oldest supported Ubuntu LTS, X11,
+    # no network and no cache; the main window must appear within 30 seconds.
+    name: Smoke test on Ubuntu 22.04 (${{ matrix.arch }})
+    needs: appimage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: ubuntu:22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: dist
+      - name: Install the test tools
+        run: |
+          apt-get update -o Acquire::Retries=5
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -o Acquire::Retries=5 \
+            xvfb x11-utils imagemagick
+      - name: Start Portablr without network
+        run: |
+          appimage="$(ls dist/Portablr-*-${{ matrix.arch }}.AppImage)"
+          chmod +x "$appimage"
+          Xvfb :99 -screen 0 800x600x24 &
+          sleep 2
+          export DISPLAY=:99 LANG=C APPIMAGE_EXTRACT_AND_RUN=1 PORTABLR_DEBUG=1
+          # Unreachable proxy: every request fails as if offline.
+          export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9
+          "$appimage" > portablr.log 2>&1 &
+          pid=$!
+          found=no
+          for second in $(seq 1 30); do
+            if xwininfo -root -tree | grep -q '"Portablr"'; then found=yes; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          sleep 5
+          import -window root screenshot.png || true
+          cat portablr.log
+          grep -q "bundled libraries and C library" portablr.log \
+            || { echo "::error::the bundled C library was not used"; exit 1; }
+          [ "$found" = yes ] || { echo "::error::no Portablr window within 30 seconds"; exit 1; }
+          kill -0 "$pid" || { echo "::error::Portablr exited"; exit 1; }
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test-${{ matrix.arch }}
+          path: |
+            screenshot.png
+            portablr.log
+
   release:
     name: Draft release
-    needs: appimage
+    needs: [appimage, smoke-test]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +135,7 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: actions/download-artifact@v4
         with:
+          pattern: appimage-*
           path: dist
           merge-multiple: true
       - name: Checksums

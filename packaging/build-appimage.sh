@@ -3,7 +3,7 @@
 # machine it runs on (x86_64 or aarch64), bundling GTK 4 and libadwaita.
 #
 # Requirements: a Rust toolchain, the GTK 4 / libadwaita development packages,
-# curl, file and patchelf. CI runs it on Ubuntu 24.04 so the AppImage works on
+# curl, file, patchelf and rsvg-convert. CI runs it on Ubuntu 24.04 so the AppImage works on
 # any distribution with glibc 2.39 or newer.
 set -euo pipefail
 
@@ -22,6 +22,16 @@ case "$ARCH" in
 esac
 
 echo "==> Building Portablr $VERSION for $ARCH"
+# Embed a copy of the catalog for the first start without a network.
+mkdir -p "$WORK"
+if curl -fsSL --retry 3 https://appimage.github.io/feed.json | gzip -9 > "$WORK/catalog-snapshot.json.gz.tmp" \
+    && [ -s "$WORK/catalog-snapshot.json.gz.tmp" ]; then
+  mv "$WORK/catalog-snapshot.json.gz.tmp" "$WORK/catalog-snapshot.json.gz"
+  export PORTABLR_CATALOG_SNAPSHOT="$WORK/catalog-snapshot.json.gz"
+else
+  echo "warning: could not download the catalog snapshot; building without it" >&2
+  rm -f "$WORK/catalog-snapshot.json.gz.tmp"
+fi
 cargo build --release --locked --manifest-path "$ROOT/Cargo.toml"
 
 rm -rf "$APPDIR"
@@ -36,6 +46,11 @@ install -m644 "$ROOT/data/$APP_ID.desktop" "$APPDIR/usr/share/applications/"
 install -m644 "$ROOT/data/$APP_ID.metainfo.xml" "$APPDIR/usr/share/metainfo/"
 install -m644 "$ROOT/data/icons/hicolor/scalable/apps/$APP_ID.svg" \
   "$APPDIR/usr/share/icons/hicolor/scalable/apps/"
+# A 256x256 PNG for .DirIcon and the top of the AppDir (the AppImage tools
+# and catalogs expect a bitmap there).
+mkdir -p "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+rsvg-convert -w 256 -h 256 "$ROOT/data/icons/hicolor/scalable/apps/$APP_ID.svg" \
+  -o "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png"
 
 # Symbolic icons used by the interface, for hosts without the Adwaita theme.
 if [ -d /usr/share/icons/Adwaita ]; then
@@ -81,11 +96,40 @@ rm -f "$APPDIR/AppRun" "$APPDIR/AppRun.wrapped"
 install -m755 "$ROOT/packaging/AppRun" "$APPDIR/AppRun"
 cmp -s "$ROOT/packaging/AppRun" "$APPDIR/AppRun" || { echo "AppRun was not replaced" >&2; exit 1; }
 
-# 3. No RPATH on the program: AppRun decides between host and bundled
+# 3. Self-contained fallback: add the C library and every other library that
+#    linuxdeploy leaves to the host, so the AppImage also runs on systems
+#    older than the build machine. The graphics driver stack must always come
+#    from the host and is never bundled.
+DRIVER_LIBS='^(libGL|libEGL|libGLX|libGLdispatch|libOpenGL|libGLES|libvulkan|libdrm|libgbm|libnvidia|libcuda)'
+added=1
+while [ "$added" -gt 0 ]; do
+  added=0
+  while IFS= read -r lib; do
+    name="$(basename "$lib")"
+    if [ ! -e "$APPDIR/usr/lib/$name" ] && ! [[ "$name" =~ $DRIVER_LIBS ]]; then
+      cp -L "$lib" "$APPDIR/usr/lib/$name"
+      added=$((added + 1))
+    fi
+  done < <(
+    find "$APPDIR/usr/bin/portablr" "$APPDIR/usr/lib" -type f \( -name portablr -o -name '*.so*' \) -print0 |
+      xargs -0 -n1 sh -c 'LD_LIBRARY_PATH="$0" ldd "$1" 2>/dev/null' "$APPDIR/usr/lib" |
+      awk '$2 == "=>" && $3 ~ /^\// {print $3} $1 ~ /^\/.*ld-linux/ {print $1}' | sort -u
+  )
+  echo "==> Bundled $added more libraries"
+done
+ls "$APPDIR"/usr/lib/ld-linux*.so.* >/dev/null || { echo "the dynamic loader was not bundled" >&2; exit 1; }
+chmod +x "$APPDIR"/usr/lib/ld-linux*.so.*
+
+# Top-level icon and .DirIcon as PNG.
+rm -f "$APPDIR/.DirIcon" "$APPDIR/$APP_ID.svg" "$APPDIR/$APP_ID.png"
+cp "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
+ln -s "$APP_ID.png" "$APPDIR/.DirIcon"
+
+# 4. No RPATH on the program: AppRun decides between host and bundled
 #    libraries through LD_LIBRARY_PATH.
 patchelf --remove-rpath "$APPDIR/usr/bin/portablr"
 
-# 4. Pack the AppDir.
+# 5. Pack the AppDir.
 rm -f "$OUTPUT" "$OUTPUT.zsync"
 "$TOOLS/appimagetool-$ARCH.AppImage" \
   -u "gh-releases-zsync|balthier82|portablr|latest|Portablr-*-$ARCH.AppImage.zsync" \

@@ -18,6 +18,24 @@
       <li>Add AppImages to the app menu and remove them again</li>
     </ul>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/balthier82/portablr/main/docs/screenshots/explore.png</image>
+      <caption>Explore the AppImageHub catalog</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/balthier82/portablr/main/docs/screenshots/category.png</image>
+      <caption>Browse apps by category</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/balthier82/portablr/main/docs/screenshots/details.png</image>
+      <caption>App details with screenshots and information</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/balthier82/portablr/main/docs/screenshots/download.png</image>
+      <caption>Pick the AppImage for your device</caption>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.balthier82.Portablr.desktop</launchable>
   <url type="homepage">https://github.com/balthier82/portablr</url>
   <url type="bugtracker">https://github.com/balthier82/portablr/issues</url>

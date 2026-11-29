@@ -67,9 +67,12 @@ chmod +x Portablr-*-x86_64.AppImage
 The AppImage uses the GTK 4 and libadwaita of your system when they are
 available, so Portablr follows your desktop's style, accent colour and fonts
 like any other GNOME app. On systems without them it falls back to the copies
-bundled in the AppImage (set `PORTABLR_BUNDLED_LIBS=1` to force them). It runs
-on any distribution with glibc 2.39 or newer (Ubuntu 24.04, Fedora 40,
-Debian 13 and later).
+bundled in the AppImage, together with its own C library, so it also runs on
+older distributions such as Ubuntu 22.04. Set `PORTABLR_BUNDLED_LIBS=1` to
+force the bundled libraries and `PORTABLR_DEBUG=1` to see which ones are used.
+
+Release builds embed a copy of the catalog, so even the very first start
+without a network connection shows apps.
 
 ## Building from source
 
@@ -179,9 +182,11 @@ preserved).
 ./portablr-cmd.py publish             # publish the draft
 ```
 
-Pushing a `v*` tag starts the **Release** GitHub Actions workflow, which builds
-the x86_64 and aarch64 AppImages on native runners and attaches them, with
-their `.zsync` files and a `SHA256SUMS` file, to a draft release.
+Pushing a `v*` tag starts the **Release** GitHub Actions workflow: it runs the
+checks, builds the x86_64 and aarch64 AppImages on native runners, starts each
+of them on Ubuntu 22.04 without network (the main window must appear within
+30 seconds) and attaches them, with their `.zsync` files and a `SHA256SUMS`
+file, to a draft release.
 
 ## Credits
 
