@@ -1,0 +1,55 @@
+# --- Rust / Cargo build output ---
+/target/
+**/*.rs.bk
+*.pdb
+
+# --- Packaging output ---
+/dist/
+/AppDir/
+/squashfs-root/
+*.AppImage
+*.AppImage.zsync
+*.zsync
+SHA256SUMS
+
+# --- Downloaded packaging tools ---
+linuxdeploy*.AppImage
+linuxdeploy-plugin-*.sh
+appimagetool*.AppImage
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- Temporary and backup files ---
+*.tmp
+*.temp
+*.part
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+*.orig
+*.rej
+*.log
+
+# --- Editors and IDEs ---
+.idea/
+.vscode/
+*.iml
+.fleet/
+.zed/
+*.code-workspace
+
+# --- Operating systems ---
+.DS_Store
+Thumbs.db
+.directory
+.Trash-*/
+
+# --- Local configuration and secrets ---
+.env
+.env.*
+*.local
+.claude/settings.local.json
