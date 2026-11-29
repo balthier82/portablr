@@ -9,4 +9,5 @@ Terminal=false
 Categories=GTK;GNOME;Utility;
 Keywords=AppImage;AppImageHub;store;apps;download;portable;
 StartupNotify=true
+StartupWMClass=io.github.balthier82.Portablr
 X-AppImage-Name=Portablr
