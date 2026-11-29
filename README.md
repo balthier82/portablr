@@ -6,7 +6,6 @@
 
 **Browse, download and manage AppImages — the GNOME way.**
 
-[![CI](https://github.com/balthier82/portablr/actions/workflows/ci.yml/badge.svg)](https://github.com/balthier82/portablr/actions/workflows/ci.yml)
 [![Release](https://github.com/balthier82/portablr/actions/workflows/release.yml/badge.svg)](https://github.com/balthier82/portablr/actions/workflows/release.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
