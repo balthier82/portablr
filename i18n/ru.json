@@ -124,5 +124,17 @@
  "Quit": "Выйти",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Просматривайте, скачивайте и управляйте AppImage из каталога AppImageHub.",
  "Developed with": "Разработано с помощью",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Проверить обновления",
+ "Checking for updates…": "Проверка обновлений…",
+ "Update": "Обновить",
+ "Update All": "Обновить все",
+ "Update available: {version}": "Доступно обновление: {version}",
+ "All AppImages are up to date": "Все AppImage обновлены",
+ "Updates available: {count}": "Доступно обновлений: {count}",
+ "Updating “{name}”…": "Обновление «{name}»…",
+ "AppImages being updated: {count}": "Обновляется AppImage: {count}",
+ "Some AppImages could not be checked for updates": "Не удалось проверить обновления некоторых AppImage",
+ "Check for Updates Automatically": "Автоматически проверять обновления",
+ "Looks for new versions of your AppImages when Portablr starts": "Ищет новые версии AppImage при запуске Portablr"
 }

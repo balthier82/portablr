@@ -124,5 +124,17 @@
  "Quit": "Çık",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImageHub kataloğundaki AppImage'lara göz atın, indirin ve yönetin.",
  "Developed with": "Şununla geliştirildi",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Güncellemeleri Denetle",
+ "Checking for updates…": "Güncellemeler denetleniyor…",
+ "Update": "Güncelle",
+ "Update All": "Tümünü Güncelle",
+ "Update available: {version}": "Güncelleme var: {version}",
+ "All AppImages are up to date": "Tüm AppImage'lar güncel",
+ "Updates available: {count}": "Kullanılabilir güncellemeler: {count}",
+ "Updating “{name}”…": "“{name}” güncelleniyor…",
+ "AppImages being updated: {count}": "Güncellenen AppImage'lar: {count}",
+ "Some AppImages could not be checked for updates": "Bazı AppImage'ların güncellemeleri denetlenemedi",
+ "Check for Updates Automatically": "Güncellemeleri Kendiliğinden Denetle",
+ "Looks for new versions of your AppImages when Portablr starts": "Portablr başladığında AppImage'ların yeni sürümlerini arar"
 }

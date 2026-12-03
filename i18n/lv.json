@@ -124,5 +124,17 @@
  "Quit": "Iziet",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Pārlūkojiet, lejupielādējiet un pārvaldiet AppImages no AppImageHub kataloga.",
  "Developed with": "Izstrādāts ar",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Pārbaudīt atjauninājumus",
+ "Checking for updates…": "Pārbauda atjauninājumus…",
+ "Update": "Atjaunināt",
+ "Update All": "Atjaunināt visu",
+ "Update available: {version}": "Pieejams atjauninājums: {version}",
+ "All AppImages are up to date": "Visi AppImage ir aktuāli",
+ "Updates available: {count}": "Pieejamie atjauninājumi: {count}",
+ "Updating “{name}”…": "Atjaunina “{name}”…",
+ "AppImages being updated: {count}": "Atjaunināmie AppImage: {count}",
+ "Some AppImages could not be checked for updates": "Dažiem AppImage neizdevās pārbaudīt atjauninājumus",
+ "Check for Updates Automatically": "Automātiski pārbaudīt atjauninājumus",
+ "Looks for new versions of your AppImages when Portablr starts": "Palaižot Portablr, meklē AppImage jaunas versijas"
 }

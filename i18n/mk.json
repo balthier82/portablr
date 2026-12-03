@@ -124,5 +124,17 @@
  "Quit": "Излези",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Прелистувајте, преземајте и управувајте со AppImages од каталогот на AppImageHub.",
  "Developed with": "Развиено со",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Провери за ажурирања",
+ "Checking for updates…": "Се проверува за ажурирања…",
+ "Update": "Ажурирај",
+ "Update All": "Ажурирај ги сите",
+ "Update available: {version}": "Достапно ажурирање: {version}",
+ "All AppImages are up to date": "Сите AppImage се ажурни",
+ "Updates available: {count}": "Достапни ажурирања: {count}",
+ "Updating “{name}”…": "Се ажурира „{name}“…",
+ "AppImages being updated: {count}": "AppImage што се ажурираат: {count}",
+ "Some AppImages could not be checked for updates": "Не можеше да се провери за ажурирања на некои AppImage",
+ "Check for Updates Automatically": "Автоматски проверувај за ажурирања",
+ "Looks for new versions of your AppImages when Portablr starts": "Бара нови верзии на AppImage при стартување на Portablr"
 }

@@ -124,5 +124,17 @@
  "Quit": "أنهِ",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "تصفّح ملفات AppImage من فهرس AppImageHub ونزّلها وأدِرها.",
  "Developed with": "طُوّر باستخدام",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "التمس التحديثات",
+ "Checking for updates…": "يجري التماس التحديثات…",
+ "Update": "حدّث",
+ "Update All": "حدّث الكل",
+ "Update available: {version}": "يتوفر تحديث: {version}",
+ "All AppImages are up to date": "كل حزم AppImage محدّثة",
+ "Updates available: {count}": "التحديثات المتوفرة: {count}",
+ "Updating “{name}”…": "يجري تحديث «{name}»…",
+ "AppImages being updated: {count}": "حزم AppImage قيد التحديث: {count}",
+ "Some AppImages could not be checked for updates": "تعذّر التماس التحديثات لبعض حزم AppImage",
+ "Check for Updates Automatically": "التمس التحديثات تلقائيًا",
+ "Looks for new versions of your AppImages when Portablr starts": "يبحث عن إصدارات جديدة من حزم AppImage عند بدء Portablr"
 }

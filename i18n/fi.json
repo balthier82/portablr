@@ -124,5 +124,17 @@
  "Quit": "Lopeta",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Selaa, lataa ja hallitse AppImageja AppImageHub-luettelosta.",
  "Developed with": "Kehitetty käyttäen",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Tarkista päivitykset",
+ "Checking for updates…": "Tarkistetaan päivityksiä…",
+ "Update": "Päivitä",
+ "Update All": "Päivitä kaikki",
+ "Update available: {version}": "Päivitys saatavilla: {version}",
+ "All AppImages are up to date": "Kaikki AppImaget ovat ajan tasalla",
+ "Updates available: {count}": "Saatavilla olevat päivitykset: {count}",
+ "Updating “{name}”…": "Päivitetään ”{name}”…",
+ "AppImages being updated: {count}": "Päivitettävät AppImaget: {count}",
+ "Some AppImages could not be checked for updates": "Joidenkin AppImagejen päivityksiä ei voitu tarkistaa",
+ "Check for Updates Automatically": "Tarkista päivitykset automaattisesti",
+ "Looks for new versions of your AppImages when Portablr starts": "Etsii AppImagejen uusia versioita, kun Portablr käynnistyy"
 }

@@ -124,5 +124,17 @@
  "Quit": "Välju",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Sirvi, laadi alla ja halda AppImage'e AppImageHubi kataloogist.",
  "Developed with": "Arendatud kasutades",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Otsi uuendusi",
+ "Checking for updates…": "Uuenduste otsimine…",
+ "Update": "Uuenda",
+ "Update All": "Uuenda kõik",
+ "Update available: {version}": "Uuendus saadaval: {version}",
+ "All AppImages are up to date": "Kõik AppImage'id on ajakohased",
+ "Updates available: {count}": "Saadaolevad uuendused: {count}",
+ "Updating “{name}”…": "„{name}“ uuendamine…",
+ "AppImages being updated: {count}": "Uuendatavad AppImage'id: {count}",
+ "Some AppImages could not be checked for updates": "Mõne AppImage'i uuendusi ei õnnestunud kontrollida",
+ "Check for Updates Automatically": "Otsi uuendusi automaatselt",
+ "Looks for new versions of your AppImages when Portablr starts": "Otsib Portablri käivitamisel AppImage'ide uusi versioone"
 }

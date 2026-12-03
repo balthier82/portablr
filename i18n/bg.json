@@ -124,5 +124,17 @@
  "Quit": "Спиране на програмата",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Разглеждайте, изтегляйте и управлявайте AppImages от каталога на AppImageHub.",
  "Developed with": "Разработено с",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Проверка за обновления",
+ "Checking for updates…": "Проверяване за обновления…",
+ "Update": "Обновяване",
+ "Update All": "Обновяване на всички",
+ "Update available: {version}": "Налично обновление: {version}",
+ "All AppImages are up to date": "Всички AppImage са актуални",
+ "Updates available: {count}": "Налични обновления: {count}",
+ "Updating “{name}”…": "Обновяване на „{name}“…",
+ "AppImages being updated: {count}": "AppImage в процес на обновяване: {count}",
+ "Some AppImages could not be checked for updates": "Някои AppImage не можаха да бъдат проверени за обновления",
+ "Check for Updates Automatically": "Автоматична проверка за обновления",
+ "Looks for new versions of your AppImages when Portablr starts": "Търси нови версии на AppImage при стартиране на Portablr"
 }

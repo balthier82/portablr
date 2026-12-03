@@ -124,5 +124,17 @@
  "Quit": "Afsluiten",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Blader door, download en beheer AppImages uit de AppImageHub-catalogus.",
  "Developed with": "Ontwikkeld met",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Controleren op updates",
+ "Checking for updates…": "Bezig met controleren op updates…",
+ "Update": "Bijwerken",
+ "Update All": "Alles bijwerken",
+ "Update available: {version}": "Update beschikbaar: {version}",
+ "All AppImages are up to date": "Alle AppImages zijn bijgewerkt",
+ "Updates available: {count}": "Beschikbare updates: {count}",
+ "Updating “{name}”…": "‘{name}’ wordt bijgewerkt…",
+ "AppImages being updated: {count}": "AppImages die worden bijgewerkt: {count}",
+ "Some AppImages could not be checked for updates": "Sommige AppImages konden niet op updates worden gecontroleerd",
+ "Check for Updates Automatically": "Automatisch controleren op updates",
+ "Looks for new versions of your AppImages when Portablr starts": "Zoekt naar nieuwe versies van de AppImages wanneer Portablr start"
 }

@@ -124,5 +124,17 @@
  "Quit": "خروج",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImageها را از فهرست AppImageHub مرور، بارگیری و مدیریت کنید.",
  "Developed with": "توسعه‌یافته با",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "بررسی به‌روزرسانی‌ها",
+ "Checking for updates…": "در حال بررسی به‌روزرسانی‌ها…",
+ "Update": "به‌روزرسانی",
+ "Update All": "به‌روزرسانی همه",
+ "Update available: {version}": "به‌روزرسانی موجود است: {version}",
+ "All AppImages are up to date": "همهٔ AppImageها به‌روز هستند",
+ "Updates available: {count}": "به‌روزرسانی‌های موجود: {count}",
+ "Updating “{name}”…": "در حال به‌روزرسانی «{name}»…",
+ "AppImages being updated: {count}": "AppImageهای در حال به‌روزرسانی: {count}",
+ "Some AppImages could not be checked for updates": "بررسی به‌روزرسانی برخی AppImageها ممکن نبود",
+ "Check for Updates Automatically": "بررسی خودکار به‌روزرسانی‌ها",
+ "Looks for new versions of your AppImages when Portablr starts": "هنگام آغاز Portablr نگارش‌های تازهٔ AppImageها را جست‌وجو می‌کند"
 }

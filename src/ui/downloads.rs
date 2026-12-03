@@ -18,15 +18,34 @@ use gtk::glib;
 use super::context::Context;
 use crate::core::download::{self, DownloadState};
 use crate::core::i18n::{tr, trf};
+use crate::core::integration::Targets;
 use crate::core::library::format_size;
+use crate::core::origins::{Origin, Origins};
+use crate::core::updates::{self, UpdatePlan};
 use crate::core::{launcher, runtime};
+
+/// What a queue entry does once it runs.
+#[derive(Clone)]
+pub enum Job {
+    /// A plain download; `origin` remembers the release for later updates.
+    Fetch {
+        url: String,
+        dir: PathBuf,
+        origin: Option<Origin>,
+    },
+    /// Replaces `old` with the version described by `plan`.
+    Update {
+        plan: UpdatePlan,
+        old: PathBuf,
+        targets: Targets,
+    },
+}
 
 pub struct DownloadItem {
     pub id: u64,
     pub file_name: String,
     pub app_name: String,
-    url: String,
-    dir: PathBuf,
+    job: Job,
     pub state: RefCell<DownloadState>,
     cancel: RefCell<Arc<AtomicBool>>,
 }
@@ -67,15 +86,49 @@ impl DownloadManager {
             .count()
     }
 
-    pub fn start(self: &Rc<Self>, url: &str, file_name: &str, app_name: &str, dir: PathBuf) {
+    pub fn start(
+        self: &Rc<Self>,
+        url: &str,
+        file_name: &str,
+        app_name: &str,
+        dir: PathBuf,
+        origin: Option<Origin>,
+    ) {
+        let job = Job::Fetch {
+            url: url.to_owned(),
+            dir,
+            origin,
+        };
+        self.enqueue(job, file_name, app_name);
+    }
+
+    pub fn start_update(
+        self: &Rc<Self>,
+        plan: UpdatePlan,
+        old: PathBuf,
+        app_name: &str,
+        targets: Targets,
+    ) {
+        let file_name = plan.file_name.clone();
+        let job = Job::Update { plan, old, targets };
+        self.enqueue(job, &file_name, app_name);
+    }
+
+    /// Whether an update of `path` is queued or running.
+    pub fn is_updating(&self, path: &std::path::Path) -> bool {
+        self.items.borrow().iter().any(|i| {
+            matches!(&i.job, Job::Update { old, .. } if old == path) && i.state.borrow().is_active()
+        })
+    }
+
+    fn enqueue(self: &Rc<Self>, job: Job, file_name: &str, app_name: &str) {
         let id = self.next_id.get() + 1;
         self.next_id.set(id);
         let item = Rc::new(DownloadItem {
             id,
             file_name: download::safe_file_name(file_name),
             app_name: app_name.to_owned(),
-            url: url.to_owned(),
-            dir,
+            job,
             state: RefCell::new(DownloadState::Queued),
             cancel: RefCell::new(Arc::new(AtomicBool::new(false))),
         });
@@ -88,14 +141,25 @@ impl DownloadManager {
         let (sender, receiver) = async_channel::unbounded::<DownloadState>();
         let cancel = Arc::new(AtomicBool::new(false));
         item.cancel.replace(cancel.clone());
-        let (url, dir, name) = (item.url.clone(), item.dir.clone(), item.file_name.clone());
+        let (job, name) = (item.job.clone(), item.file_name.clone());
         runtime::runtime().spawn(async move {
             let progress = sender.clone();
-            let result =
-                download::fetch_to_file(&url, &dir, &name, cancel, move |received, total| {
-                    let _ = progress.try_send(DownloadState::Running { received, total });
-                })
-                .await;
+            let report = move |received, total| {
+                let _ = progress.try_send(DownloadState::Running { received, total });
+            };
+            let result = match job {
+                Job::Fetch { url, dir, origin } => {
+                    let fetched = download::fetch_to_file(&url, &dir, &name, cancel, report).await;
+                    if let (Ok(path), Some(mut origin)) = (&fetched, origin) {
+                        origin.appimage = path.clone();
+                        let _ = tokio::task::spawn_blocking(move || Origins::record(origin)).await;
+                    }
+                    fetched
+                }
+                Job::Update { plan, old, targets } => {
+                    updates::install(plan, old, targets, cancel, report).await
+                }
+            };
             let last = match result {
                 Ok(path) => DownloadState::Completed { path },
                 Err(crate::core::error::Error::Cancelled) => DownloadState::Cancelled,
@@ -242,12 +306,12 @@ impl DownloadsPage {
         let downloads = context.downloads.clone();
         clear.connect_clicked(move |_| downloads.clear_finished());
 
-        let weak = Rc::downgrade(&page);
-        context.downloads.subscribe(move |event| {
-            if let Some(page) = weak.upgrade() {
-                page.handle(event);
-            }
-        });
+        // The manager keeps the page alive: nothing else holds on to it once
+        // the window is built, and both live as long as the window.
+        let observer = page.clone();
+        context
+            .downloads
+            .subscribe(move |event| observer.handle(event));
         page
     }
 

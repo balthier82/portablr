@@ -124,5 +124,17 @@
  "Quit": "बाहर निकलें",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImageHub सूचीपत्र से AppImages ब्राउज़ करें, डाउनलोड करें और प्रबंधित करें।",
  "Developed with": "इसके साथ विकसित",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "अपडेट जाँचें",
+ "Checking for updates…": "अपडेट जाँचे जा रहे हैं…",
+ "Update": "अपडेट करें",
+ "Update All": "सभी अपडेट करें",
+ "Update available: {version}": "अपडेट उपलब्ध: {version}",
+ "All AppImages are up to date": "सभी AppImage अद्यतित हैं",
+ "Updates available: {count}": "उपलब्ध अपडेट: {count}",
+ "Updating “{name}”…": "“{name}” अपडेट हो रहा है…",
+ "AppImages being updated: {count}": "अपडेट हो रहे AppImage: {count}",
+ "Some AppImages could not be checked for updates": "कुछ AppImage के अपडेट जाँचे नहीं जा सके",
+ "Check for Updates Automatically": "अपडेट अपने-आप जाँचें",
+ "Looks for new versions of your AppImages when Portablr starts": "Portablr शुरू होने पर AppImage के नए संस्करण खोजता है"
 }

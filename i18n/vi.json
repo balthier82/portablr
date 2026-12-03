@@ -124,5 +124,17 @@
  "Quit": "Thoát",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Duyệt, tải về và quản lý AppImage từ danh mục AppImageHub.",
  "Developed with": "Được phát triển bằng",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Kiểm tra cập nhật",
+ "Checking for updates…": "Đang kiểm tra cập nhật…",
+ "Update": "Cập nhật",
+ "Update All": "Cập nhật tất cả",
+ "Update available: {version}": "Có bản cập nhật: {version}",
+ "All AppImages are up to date": "Tất cả AppImage đều đã mới nhất",
+ "Updates available: {count}": "Bản cập nhật có sẵn: {count}",
+ "Updating “{name}”…": "Đang cập nhật “{name}”…",
+ "AppImages being updated: {count}": "AppImage đang cập nhật: {count}",
+ "Some AppImages could not be checked for updates": "Không thể kiểm tra cập nhật cho một số AppImage",
+ "Check for Updates Automatically": "Tự động kiểm tra cập nhật",
+ "Looks for new versions of your AppImages when Portablr starts": "Tìm phiên bản mới của các AppImage khi Portablr khởi động"
 }

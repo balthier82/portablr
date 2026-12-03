@@ -124,5 +124,17 @@
  "Quit": "Hætta",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Skoðaðu, sæktu og sýslaðu með AppImage-forrit úr AppImageHub-safnskránni.",
  "Developed with": "Þróað með",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Leita að uppfærslum",
+ "Checking for updates…": "Leita að uppfærslum…",
+ "Update": "Uppfæra",
+ "Update All": "Uppfæra allt",
+ "Update available: {version}": "Uppfærsla tiltæk: {version}",
+ "All AppImages are up to date": "Öll AppImage eru uppfærð",
+ "Updates available: {count}": "Tiltækar uppfærslur: {count}",
+ "Updating “{name}”…": "Uppfæri „{name}“…",
+ "AppImages being updated: {count}": "AppImage í uppfærslu: {count}",
+ "Some AppImages could not be checked for updates": "Ekki tókst að leita að uppfærslum fyrir sum AppImage",
+ "Check for Updates Automatically": "Leita sjálfvirkt að uppfærslum",
+ "Looks for new versions of your AppImages when Portablr starts": "Leitar að nýjum útgáfum af AppImage þegar Portablr ræsist"
 }

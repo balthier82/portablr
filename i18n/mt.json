@@ -124,5 +124,17 @@
  "Quit": "Oħroġ",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Ibbrawżja, niżżel u mmaniġġja AppImages mill-katalgu ta' AppImageHub.",
  "Developed with": "Żviluppat bi",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Iċċekkja għal aġġornamenti",
+ "Checking for updates…": "Qed jiċċekkja għal aġġornamenti…",
+ "Update": "Aġġorna",
+ "Update All": "Aġġorna kollox",
+ "Update available: {version}": "Aġġornament disponibbli: {version}",
+ "All AppImages are up to date": "L-AppImages kollha huma aġġornati",
+ "Updates available: {count}": "Aġġornamenti disponibbli: {count}",
+ "Updating “{name}”…": "Qed jiġi aġġornat “{name}”…",
+ "AppImages being updated: {count}": "AppImages qed jiġu aġġornati: {count}",
+ "Some AppImages could not be checked for updates": "Xi AppImages ma setgħux jiġu ċċekkjati għal aġġornamenti",
+ "Check for Updates Automatically": "Iċċekkja għal aġġornamenti awtomatikament",
+ "Looks for new versions of your AppImages when Portablr starts": "Ifittex verżjonijiet ġodda tal-AppImages meta jibda Portablr"
 }

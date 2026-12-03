@@ -124,5 +124,17 @@
  "Quit": "Sair",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Navegue, baixe e gerencie AppImages do catálogo AppImageHub.",
  "Developed with": "Desenvolvido com",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Verificar atualizações",
+ "Checking for updates…": "Verificando atualizações…",
+ "Update": "Atualizar",
+ "Update All": "Atualizar tudo",
+ "Update available: {version}": "Atualização disponível: {version}",
+ "All AppImages are up to date": "Todos os AppImages estão atualizados",
+ "Updates available: {count}": "Atualizações disponíveis: {count}",
+ "Updating “{name}”…": "Atualizando “{name}”…",
+ "AppImages being updated: {count}": "AppImages sendo atualizados: {count}",
+ "Some AppImages could not be checked for updates": "Não foi possível verificar atualizações de alguns AppImages",
+ "Check for Updates Automatically": "Verificar atualizações automaticamente",
+ "Looks for new versions of your AppImages when Portablr starts": "Procura novas versões dos AppImages quando o Portablr inicia"
 }

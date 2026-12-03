@@ -124,5 +124,17 @@
  "Quit": "Scoir",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Brabhsáil, íoslódáil agus bainistigh AppImages ó chatalóg AppImageHub.",
  "Developed with": "Forbartha le",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Lorg nuashonruithe",
+ "Checking for updates…": "Nuashonruithe á lorg…",
+ "Update": "Nuashonraigh",
+ "Update All": "Nuashonraigh uile",
+ "Update available: {version}": "Nuashonrú ar fáil: {version}",
+ "All AppImages are up to date": "Tá gach AppImage cothrom le dáta",
+ "Updates available: {count}": "Nuashonruithe ar fáil: {count}",
+ "Updating “{name}”…": "“{name}” á nuashonrú…",
+ "AppImages being updated: {count}": "AppImages á nuashonrú: {count}",
+ "Some AppImages could not be checked for updates": "Níorbh fhéidir nuashonruithe a lorg do roinnt AppImages",
+ "Check for Updates Automatically": "Lorg nuashonruithe go huathoibríoch",
+ "Looks for new versions of your AppImages when Portablr starts": "Lorgaíonn sé leaganacha nua de na AppImages nuair a thosaíonn Portablr"
 }

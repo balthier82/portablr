@@ -124,5 +124,17 @@
  "Quit": "Surt",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Exploreu, baixeu i gestioneu AppImages del catàleg d'AppImageHub.",
  "Developed with": "Desenvolupat amb",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Cerca actualitzacions",
+ "Checking for updates…": "S'estan cercant actualitzacions…",
+ "Update": "Actualitza",
+ "Update All": "Actualitza-ho tot",
+ "Update available: {version}": "Hi ha una actualització disponible: {version}",
+ "All AppImages are up to date": "Totes les AppImage estan actualitzades",
+ "Updates available: {count}": "Actualitzacions disponibles: {count}",
+ "Updating “{name}”…": "S'està actualitzant «{name}»…",
+ "AppImages being updated: {count}": "AppImage que s'estan actualitzant: {count}",
+ "Some AppImages could not be checked for updates": "No s'han pogut cercar actualitzacions d'algunes AppImage",
+ "Check for Updates Automatically": "Cerca actualitzacions automàticament",
+ "Looks for new versions of your AppImages when Portablr starts": "Cerca versions noves de les AppImage en iniciar el Portablr"
 }

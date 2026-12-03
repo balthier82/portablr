@@ -124,5 +124,17 @@
  "Quit": "প্রস্থান",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImageHub ক্যাটালগ থেকে AppImage ব্রাউজ, ডাউনলোড ও পরিচালনা করুন।",
  "Developed with": "যা দিয়ে তৈরি",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "হালনাগাদ খুঁজুন",
+ "Checking for updates…": "হালনাগাদ খোঁজা হচ্ছে…",
+ "Update": "হালনাগাদ করুন",
+ "Update All": "সব হালনাগাদ করুন",
+ "Update available: {version}": "হালনাগাদ উপলব্ধ: {version}",
+ "All AppImages are up to date": "সব AppImage হালনাগাদ আছে",
+ "Updates available: {count}": "উপলব্ধ হালনাগাদ: {count}",
+ "Updating “{name}”…": "“{name}” হালনাগাদ হচ্ছে…",
+ "AppImages being updated: {count}": "হালনাগাদ হচ্ছে এমন AppImage: {count}",
+ "Some AppImages could not be checked for updates": "কিছু AppImage-এর হালনাগাদ খোঁজা যায়নি",
+ "Check for Updates Automatically": "স্বয়ংক্রিয়ভাবে হালনাগাদ খুঁজুন",
+ "Looks for new versions of your AppImages when Portablr starts": "Portablr চালু হলে AppImage-এর নতুন সংস্করণ খোঁজে"
 }

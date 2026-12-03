@@ -124,5 +124,17 @@
  "Quit": "Ieșire",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Răsfoiți, descărcați și gestionați AppImages din catalogul AppImageHub.",
  "Developed with": "Dezvoltat cu",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Caută actualizări",
+ "Checking for updates…": "Se caută actualizări…",
+ "Update": "Actualizează",
+ "Update All": "Actualizează tot",
+ "Update available: {version}": "Actualizare disponibilă: {version}",
+ "All AppImages are up to date": "Toate AppImage-urile sunt la zi",
+ "Updates available: {count}": "Actualizări disponibile: {count}",
+ "Updating “{name}”…": "Se actualizează „{name}”…",
+ "AppImages being updated: {count}": "AppImage-uri în curs de actualizare: {count}",
+ "Some AppImages could not be checked for updates": "Pentru unele AppImage-uri nu s-au putut căuta actualizări",
+ "Check for Updates Automatically": "Caută automat actualizări",
+ "Looks for new versions of your AppImages when Portablr starts": "Caută versiuni noi ale AppImage-urilor la pornirea Portablr"
 }

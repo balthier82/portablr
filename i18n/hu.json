@@ -124,5 +124,17 @@
  "Quit": "Kilépés",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImages böngészése, letöltése és kezelése az AppImageHub katalógusából.",
  "Developed with": "Fejlesztve ezzel:",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Frissítések keresése",
+ "Checking for updates…": "Frissítések keresése…",
+ "Update": "Frissítés",
+ "Update All": "Összes frissítése",
+ "Update available: {version}": "Elérhető frissítés: {version}",
+ "All AppImages are up to date": "Minden AppImage naprakész",
+ "Updates available: {count}": "Elérhető frissítések: {count}",
+ "Updating “{name}”…": "„{name}” frissítése…",
+ "AppImages being updated: {count}": "Frissülő AppImage-ek: {count}",
+ "Some AppImages could not be checked for updates": "Néhány AppImage frissítéseit nem sikerült ellenőrizni",
+ "Check for Updates Automatically": "Frissítések automatikus keresése",
+ "Looks for new versions of your AppImages when Portablr starts": "A Portablr indításakor megkeresi az AppImage-ek új verzióit"
 }

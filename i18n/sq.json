@@ -124,5 +124,17 @@
  "Quit": "Dil",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Shfletoni, shkarkoni dhe administroni AppImages nga katalogu AppImageHub.",
  "Developed with": "Zhvilluar me",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Kontrollo për përditësime",
+ "Checking for updates…": "Po kontrollohet për përditësime…",
+ "Update": "Përditëso",
+ "Update All": "Përditësoji të gjitha",
+ "Update available: {version}": "Ka përditësim: {version}",
+ "All AppImages are up to date": "Të gjitha AppImage janë të përditësuara",
+ "Updates available: {count}": "Përditësime të disponueshme: {count}",
+ "Updating “{name}”…": "Po përditësohet «{name}»…",
+ "AppImages being updated: {count}": "AppImage në përditësim: {count}",
+ "Some AppImages could not be checked for updates": "Për disa AppImage nuk u kontrollua dot për përditësime",
+ "Check for Updates Automatically": "Kontrollo automatikisht për përditësime",
+ "Looks for new versions of your AppImages when Portablr starts": "Kërkon versione të reja të AppImage kur niset Portablr"
 }

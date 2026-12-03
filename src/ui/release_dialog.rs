@@ -12,12 +12,15 @@ use crate::core::arch::Arch;
 use crate::core::catalog::AppEntry;
 use crate::core::i18n::{tr, trf};
 use crate::core::library::format_size;
+use crate::core::origins::Origin;
 use crate::core::releases::{self, Asset, Release};
 
 struct State {
     releases: Vec<Release>,
     /// Asset check buttons of the visible release.
     checks: Vec<(gtk::CheckButton, Asset)>,
+    /// Index of the visible release.
+    shown: usize,
 }
 
 pub fn present(context: &Rc<Context>, app: Arc<AppEntry>) {
@@ -88,7 +91,9 @@ pub fn present(context: &Rc<Context>, app: Arc<AppEntry>) {
     let state = Rc::new(RefCell::new(State {
         releases: Vec::new(),
         checks: Vec::new(),
+        shown: 0,
     }));
+    let source_link = source.link().to_owned();
     let download_page = app.download_page().or(app.homepage()).map(str::to_owned);
     {
         let context = context.clone();
@@ -133,6 +138,7 @@ pub fn present(context: &Rc<Context>, app: Arc<AppEntry>) {
             let Some(release) = state.borrow().releases.get(index).cloned() else {
                 return;
             };
+            state.borrow_mut().shown = index;
             let recommended = release.recommended();
             let mut checks = Vec::new();
             for (position, asset) in release.assets.iter().enumerate() {
@@ -178,6 +184,10 @@ pub fn present(context: &Rc<Context>, app: Arc<AppEntry>) {
         let app = app.clone();
         download.connect_clicked(move |_| {
             let dir = context.settings().download_dir;
+            let release = {
+                let state = state.borrow();
+                state.releases.get(state.shown).cloned()
+            };
             let chosen: Vec<Asset> = state
                 .borrow()
                 .checks
@@ -186,9 +196,16 @@ pub fn present(context: &Rc<Context>, app: Arc<AppEntry>) {
                 .map(|(_, a)| a.clone())
                 .collect();
             for asset in &chosen {
+                let origin = release.as_ref().map(|release| Origin {
+                    appimage: Default::default(),
+                    source_url: source_link.clone(),
+                    tag: release.tag.clone(),
+                    asset_name: asset.name.clone(),
+                    prerelease: release.prerelease,
+                });
                 context
                     .downloads
-                    .start(&asset.url, &asset.name, &app.name, dir.clone());
+                    .start(&asset.url, &asset.name, &app.name, dir.clone(), origin);
             }
             dialog.close();
             let toast = adw::Toast::new(&trf("Downloading {app}…", &[("app", &app.name)]));

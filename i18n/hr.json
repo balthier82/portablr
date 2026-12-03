@@ -124,5 +124,17 @@
  "Quit": "Zatvori",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Pregledajte, preuzimajte i upravljajte AppImages iz kataloga AppImageHub.",
  "Developed with": "Razvijeno s",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Provjeri nadopune",
+ "Checking for updates…": "Provjeravanje nadopuna…",
+ "Update": "Nadopuni",
+ "Update All": "Nadopuni sve",
+ "Update available: {version}": "Dostupna nadopuna: {version}",
+ "All AppImages are up to date": "Sve AppImage datoteke su ažurne",
+ "Updates available: {count}": "Dostupne nadopune: {count}",
+ "Updating “{name}”…": "Nadopunjavanje „{name}”…",
+ "AppImages being updated: {count}": "AppImage datoteke u nadopuni: {count}",
+ "Some AppImages could not be checked for updates": "Za neke AppImage datoteke nije bilo moguće provjeriti nadopune",
+ "Check for Updates Automatically": "Automatski provjeravaj nadopune",
+ "Looks for new versions of your AppImages when Portablr starts": "Traži nove inačice AppImage datoteka pri pokretanju Portablra"
 }

@@ -35,6 +35,13 @@ a large monitor.
 - **Library** of the AppImages in your download folder (kept in sync
   automatically): run them, add them to the app menu with their own icon,
   remove them from the menu, or delete them.
+- **Updates**: Portablr checks your library for newer versions at startup (or
+  on demand) and updates one app or all of them with a click, keeping their app
+  menu entry and portable folders. AppImages that embed update information get
+  **delta updates** through zsync: only the changed parts are downloaded and the
+  result is verified against its SHA-1 checksum. Apps downloaded with Portablr
+  are also tracked by release, so they can be updated even without embedded
+  update information.
 - **Portable mode**: optionally run each AppImage with its own `.home` and/or
   `.config` folder next to the file.
 - **Works offline**: the catalog and images are cached; when the network is
@@ -130,6 +137,10 @@ src/
 │   ├── categories.rs     freedesktop categories → app sections
 │   ├── releases.rs       GitHub / Codeberg / GitLab release sources
 │   ├── download.rs       streaming downloads, download state
+│   ├── updates.rs        finding and installing newer versions
+│   ├── update_info.rs    update information embedded in AppImages
+│   ├── zsync.rs          delta updates with zsync control files
+│   ├── origins.rs        which release each download came from
 │   ├── integration.rs    app menu integration, icon lookup chain
 │   ├── desktop_entry.rs  .desktop rewriting
 │   ├── launcher.rs       starting AppImages
@@ -155,6 +166,7 @@ sake:
 | Proxy | `CachedCatalog`, `core::cache` | transparent disk cache and offline fallback |
 | Factory Method | `releases::source_for` | picks the release source for a project link |
 | Strategy | `launcher::LaunchStrategy` | direct launch or `flatpak-spawn --host` |
+| Command | `downloads::Job` | queued downloads and updates share one queue, progress and retry |
 | Chain of Responsibility | `integration::IconHandler` | icon lookup: icon theme → AppDir root → `.DirIcon` |
 | Builder | `DesktopEntryBuilder` | step-by-step rewriting of desktop files |
 | Observer | `DownloadManager` | page, badge, notifications and library react to downloads |

@@ -145,6 +145,18 @@ pub fn present(context: &Rc<Context>) {
         let value = row.is_active();
         target.update_settings(|s| s.show_prereleases = value);
     });
+    let updates = adw::SwitchRow::builder()
+        .title(tr("Check for Updates Automatically"))
+        .subtitle(tr(
+            "Looks for new versions of your AppImages when Portablr starts",
+        ))
+        .active(settings.check_updates)
+        .build();
+    let target = context.clone();
+    updates.connect_active_notify(move |row| {
+        let value = row.is_active();
+        target.update_settings(|s| s.check_updates = value);
+    });
     let clear = gtk::Button::with_label(tr("Clear"));
     clear.set_valign(gtk::Align::Center);
     let cache_row = adw::ActionRow::builder()
@@ -161,6 +173,7 @@ pub fn present(context: &Rc<Context>) {
         button.set_sensitive(false);
     });
     catalog.add(&prereleases);
+    catalog.add(&updates);
     catalog.add(&cache_row);
     page.add(&catalog);
 

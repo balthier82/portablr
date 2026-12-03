@@ -124,5 +124,17 @@
  "Quit": "Ukončiť",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Prehliadajte, sťahujte a spravujte AppImages z katalógu AppImageHub.",
  "Developed with": "Vyvinuté pomocou",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Skontrolovať aktualizácie",
+ "Checking for updates…": "Kontrolujú sa aktualizácie…",
+ "Update": "Aktualizovať",
+ "Update All": "Aktualizovať všetko",
+ "Update available: {version}": "Dostupná aktualizácia: {version}",
+ "All AppImages are up to date": "Všetky AppImage sú aktuálne",
+ "Updates available: {count}": "Dostupné aktualizácie: {count}",
+ "Updating “{name}”…": "Aktualizuje sa „{name}“…",
+ "AppImages being updated: {count}": "Aktualizované AppImage: {count}",
+ "Some AppImages could not be checked for updates": "Pri niektorých AppImage nebolo možné skontrolovať aktualizácie",
+ "Check for Updates Automatically": "Automaticky kontrolovať aktualizácie",
+ "Looks for new versions of your AppImages when Portablr starts": "Pri spustení Portablr hľadá nové verzie AppImage"
 }

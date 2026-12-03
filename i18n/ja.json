@@ -124,5 +124,17 @@
  "Quit": "終了",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "AppImageHub カタログの AppImage を閲覧、ダウンロード、管理します。",
  "Developed with": "開発に使用",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "アップデートを確認",
+ "Checking for updates…": "アップデートを確認しています…",
+ "Update": "アップデート",
+ "Update All": "すべてアップデート",
+ "Update available: {version}": "アップデートがあります: {version}",
+ "All AppImages are up to date": "すべての AppImage は最新です",
+ "Updates available: {count}": "利用可能なアップデート: {count}",
+ "Updating “{name}”…": "「{name}」をアップデートしています…",
+ "AppImages being updated: {count}": "アップデート中の AppImage: {count}",
+ "Some AppImages could not be checked for updates": "一部の AppImage のアップデートを確認できませんでした",
+ "Check for Updates Automatically": "アップデートを自動的に確認",
+ "Looks for new versions of your AppImages when Portablr starts": "Portablr の起動時に AppImage の新しいバージョンを探します"
 }

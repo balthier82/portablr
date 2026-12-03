@@ -53,6 +53,8 @@ type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 pub trait ReleaseSource: Send + Sync {
     /// Human readable forge name.
     fn forge(&self) -> &'static str;
+    /// The project link this source was created from.
+    fn link(&self) -> &str;
     /// Releases that contain at least one AppImage, newest first.
     fn releases(&self) -> BoxFuture<'_, Result<Vec<Release>>>;
 }
@@ -77,10 +79,12 @@ pub fn source_for_url(url: &str) -> Option<Box<dyn ReleaseSource>> {
     match host.as_str() {
         "github.com" | "www.github.com" => Some(Box::new(ForgeReleases {
             forge: "GitHub",
+            link: url.to_owned(),
             api: format!("https://api.github.com/repos/{owner}/{repo}/releases?per_page=25"),
         })),
         "codeberg.org" => Some(Box::new(ForgeReleases {
             forge: "Codeberg",
+            link: url.to_owned(),
             api: format!("https://codeberg.org/api/v1/repos/{owner}/{repo}/releases?limit=25"),
         })),
         "gitlab.com" => {
@@ -93,6 +97,7 @@ pub fn source_for_url(url: &str) -> Option<Box<dyn ReleaseSource>> {
                 .trim_end_matches('/')
                 .trim_end_matches(".git");
             Some(Box::new(GitLabReleases {
+                link: url.to_owned(),
                 project: path.replace('/', "%2F"),
             }))
         }
@@ -100,7 +105,7 @@ pub fn source_for_url(url: &str) -> Option<Box<dyn ReleaseSource>> {
     }
 }
 
-async fn get_json<T: for<'de> Deserialize<'de>>(url: &str) -> Result<T> {
+pub(crate) async fn get_json<T: for<'de> Deserialize<'de>>(url: &str) -> Result<T> {
     let mut request = runtime::http()?
         .get(url)
         .header("Accept", "application/json");
@@ -132,6 +137,7 @@ fn short_date(date: Option<String>) -> Option<String> {
 
 struct ForgeReleases {
     forge: &'static str,
+    link: String,
     api: String,
 }
 
@@ -159,6 +165,10 @@ struct ForgeAsset {
 impl ReleaseSource for ForgeReleases {
     fn forge(&self) -> &'static str {
         self.forge
+    }
+
+    fn link(&self) -> &str {
+        &self.link
     }
 
     fn releases(&self) -> BoxFuture<'_, Result<Vec<Release>>> {
@@ -196,9 +206,31 @@ impl ReleaseSource for ForgeReleases {
     }
 }
 
+/// One GitHub release with all of its files, not only the AppImages.
+/// `tag` is either a tag name or `latest`.
+pub async fn github_release(
+    owner: &str,
+    repo: &str,
+    tag: &str,
+) -> Result<(String, Vec<(String, String)>)> {
+    let url = if tag == "latest" {
+        format!("https://api.github.com/repos/{owner}/{repo}/releases/latest")
+    } else {
+        format!("https://api.github.com/repos/{owner}/{repo}/releases/tags/{tag}")
+    };
+    let release: ForgeRelease = get_json(&url).await?;
+    let files = release
+        .assets
+        .into_iter()
+        .map(|a| (a.name, a.browser_download_url))
+        .collect();
+    Ok((release.tag_name.unwrap_or_else(|| tag.to_owned()), files))
+}
+
 // --- GitLab ----------------------------------------------------------------
 
 struct GitLabReleases {
+    link: String,
     project: String,
 }
 
@@ -228,6 +260,10 @@ struct GitLabLink {
 impl ReleaseSource for GitLabReleases {
     fn forge(&self) -> &'static str {
         "GitLab"
+    }
+
+    fn link(&self) -> &str {
+        &self.link
     }
 
     fn releases(&self) -> BoxFuture<'_, Result<Vec<Release>>> {

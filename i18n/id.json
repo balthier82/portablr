@@ -124,5 +124,17 @@
  "Quit": "Keluar",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Jelajahi, unduh, dan kelola AppImage dari katalog AppImageHub.",
  "Developed with": "Dikembangkan dengan",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Periksa Pembaruan",
+ "Checking for updates…": "Memeriksa pembaruan…",
+ "Update": "Perbarui",
+ "Update All": "Perbarui Semua",
+ "Update available: {version}": "Pembaruan tersedia: {version}",
+ "All AppImages are up to date": "Semua AppImage sudah terbaru",
+ "Updates available: {count}": "Pembaruan tersedia: {count}",
+ "Updating “{name}”…": "Memperbarui “{name}”…",
+ "AppImages being updated: {count}": "AppImage yang sedang diperbarui: {count}",
+ "Some AppImages could not be checked for updates": "Beberapa AppImage tidak dapat diperiksa pembaruannya",
+ "Check for Updates Automatically": "Periksa Pembaruan Secara Otomatis",
+ "Looks for new versions of your AppImages when Portablr starts": "Mencari versi baru AppImage saat Portablr dimulai"
 }

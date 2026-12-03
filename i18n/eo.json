@@ -124,5 +124,17 @@
  "Quit": "Ĉesi",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Foliumu, elŝutu kaj administru AppImage-ojn el la katalogo de AppImageHub.",
  "Developed with": "Programita per",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Kontroli ĝisdatigojn",
+ "Checking for updates…": "Kontrolante ĝisdatigojn…",
+ "Update": "Ĝisdatigi",
+ "Update All": "Ĝisdatigi ĉiujn",
+ "Update available: {version}": "Ĝisdatigo disponeblas: {version}",
+ "All AppImages are up to date": "Ĉiuj AppImage estas ĝisdataj",
+ "Updates available: {count}": "Disponeblaj ĝisdatigoj: {count}",
+ "Updating “{name}”…": "Ĝisdatigante “{name}”…",
+ "AppImages being updated: {count}": "AppImage ĝisdatigataj: {count}",
+ "Some AppImages could not be checked for updates": "Ne eblis kontroli ĝisdatigojn de kelkaj AppImage",
+ "Check for Updates Automatically": "Aŭtomate kontroli ĝisdatigojn",
+ "Looks for new versions of your AppImages when Portablr starts": "Serĉas novajn versiojn de la AppImage kiam Portablr startas"
 }

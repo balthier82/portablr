@@ -124,5 +124,17 @@
  "Quit": "ออก",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "เรียกดู ดาวน์โหลด และจัดการ AppImage จากแคตตาล็อก AppImageHub",
  "Developed with": "พัฒนาด้วย",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "ตรวจหาการอัปเดต",
+ "Checking for updates…": "กำลังตรวจหาการอัปเดต…",
+ "Update": "อัปเดต",
+ "Update All": "อัปเดตทั้งหมด",
+ "Update available: {version}": "มีการอัปเดต: {version}",
+ "All AppImages are up to date": "AppImage ทั้งหมดเป็นรุ่นล่าสุดแล้ว",
+ "Updates available: {count}": "การอัปเดตที่มี: {count}",
+ "Updating “{name}”…": "กำลังอัปเดต “{name}”…",
+ "AppImages being updated: {count}": "AppImage ที่กำลังอัปเดต: {count}",
+ "Some AppImages could not be checked for updates": "ไม่สามารถตรวจหาการอัปเดตของ AppImage บางรายการได้",
+ "Check for Updates Automatically": "ตรวจหาการอัปเดตโดยอัตโนมัติ",
+ "Looks for new versions of your AppImages when Portablr starts": "ค้นหารุ่นใหม่ของ AppImage เมื่อเริ่ม Portablr"
 }

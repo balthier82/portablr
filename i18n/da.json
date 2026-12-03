@@ -124,5 +124,17 @@
  "Quit": "Afslut",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Gennemse, hent og håndtér AppImages fra AppImageHub-kataloget.",
  "Developed with": "Udviklet med",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Søg efter opdateringer",
+ "Checking for updates…": "Søger efter opdateringer…",
+ "Update": "Opdatér",
+ "Update All": "Opdatér alle",
+ "Update available: {version}": "Opdatering tilgængelig: {version}",
+ "All AppImages are up to date": "Alle AppImages er opdaterede",
+ "Updates available: {count}": "Tilgængelige opdateringer: {count}",
+ "Updating “{name}”…": "Opdaterer “{name}”…",
+ "AppImages being updated: {count}": "AppImages der opdateres: {count}",
+ "Some AppImages could not be checked for updates": "Nogle AppImages kunne ikke kontrolleres for opdateringer",
+ "Check for Updates Automatically": "Søg automatisk efter opdateringer",
+ "Looks for new versions of your AppImages when Portablr starts": "Søger efter nye versioner af AppImages, når Portablr starter"
 }

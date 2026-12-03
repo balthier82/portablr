@@ -124,5 +124,17 @@
  "Quit": "יציאה",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "עיון, הורדה וניהול של קובצי AppImage מהקטלוג של AppImageHub.",
  "Developed with": "פותח באמצעות",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "חיפוש עדכונים",
+ "Checking for updates…": "מתבצע חיפוש עדכונים…",
+ "Update": "עדכון",
+ "Update All": "עדכון הכול",
+ "Update available: {version}": "יש עדכון זמין: {version}",
+ "All AppImages are up to date": "כל ה־AppImage מעודכנים",
+ "Updates available: {count}": "עדכונים זמינים: {count}",
+ "Updating “{name}”…": "„{name}” מתעדכן…",
+ "AppImages being updated: {count}": "AppImage בתהליך עדכון: {count}",
+ "Some AppImages could not be checked for updates": "לא ניתן היה לחפש עדכונים לחלק מה־AppImage",
+ "Check for Updates Automatically": "חיפוש עדכונים אוטומטי",
+ "Looks for new versions of your AppImages when Portablr starts": "מחפש גרסאות חדשות של ה־AppImage עם הפעלת Portablr"
 }

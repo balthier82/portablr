@@ -124,5 +124,17 @@
  "Quit": "離開",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "瀏覽、下載及管理來自 AppImageHub 目錄的 AppImage。",
  "Developed with": "開發使用的技術",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "檢查更新",
+ "Checking for updates…": "正在檢查更新…",
+ "Update": "更新",
+ "Update All": "全部更新",
+ "Update available: {version}": "有可用更新：{version}",
+ "All AppImages are up to date": "所有 AppImage 皆為最新",
+ "Updates available: {count}": "可用更新：{count}",
+ "Updating “{name}”…": "正在更新「{name}」…",
+ "AppImages being updated: {count}": "正在更新的 AppImage：{count}",
+ "Some AppImages could not be checked for updates": "部分 AppImage 無法檢查更新",
+ "Check for Updates Automatically": "自動檢查更新",
+ "Looks for new versions of your AppImages when Portablr starts": "Portablr 啟動時尋找 AppImage 的新版本"
 }

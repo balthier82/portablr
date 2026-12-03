@@ -124,5 +124,17 @@
  "Quit": "Irten",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Arakatu, deskargatu eta kudeatu AppImageHub katalogoko AppImage-ak.",
  "Developed with": "Honekin garatua",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Bilatu eguneraketak",
+ "Checking for updates…": "Eguneraketak bilatzen…",
+ "Update": "Eguneratu",
+ "Update All": "Eguneratu denak",
+ "Update available: {version}": "Eguneraketa erabilgarri: {version}",
+ "All AppImages are up to date": "AppImage guztiak eguneratuta daude",
+ "Updates available: {count}": "Eguneraketa erabilgarriak: {count}",
+ "Updating “{name}”…": "«{name}» eguneratzen…",
+ "AppImages being updated: {count}": "Eguneratzen ari diren AppImage-ak: {count}",
+ "Some AppImages could not be checked for updates": "Ezin izan dira AppImage batzuen eguneraketak bilatu",
+ "Check for Updates Automatically": "Bilatu eguneraketak automatikoki",
+ "Looks for new versions of your AppImages when Portablr starts": "AppImage-en bertsio berriak bilatzen ditu Portablr abiaraztean"
 }

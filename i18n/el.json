@@ -124,5 +124,17 @@
  "Quit": "Έξοδος",
  "Browse, download and manage AppImages from the AppImageHub catalog.": "Περιηγηθείτε, λάβετε και διαχειριστείτε AppImages από τον κατάλογο του AppImageHub.",
  "Developed with": "Αναπτύχθηκε με",
- "AppImageHub": "AppImageHub"
+ "AppImageHub": "AppImageHub",
+ "Check for Updates": "Έλεγχος για ενημερώσεις",
+ "Checking for updates…": "Γίνεται έλεγχος για ενημερώσεις…",
+ "Update": "Ενημέρωση",
+ "Update All": "Ενημέρωση όλων",
+ "Update available: {version}": "Διαθέσιμη ενημέρωση: {version}",
+ "All AppImages are up to date": "Όλα τα AppImage είναι ενημερωμένα",
+ "Updates available: {count}": "Διαθέσιμες ενημερώσεις: {count}",
+ "Updating “{name}”…": "Ενημέρωση του «{name}»…",
+ "AppImages being updated: {count}": "AppImage υπό ενημέρωση: {count}",
+ "Some AppImages could not be checked for updates": "Δεν ήταν δυνατός ο έλεγχος ενημερώσεων για ορισμένα AppImage",
+ "Check for Updates Automatically": "Αυτόματος έλεγχος για ενημερώσεις",
+ "Looks for new versions of your AppImages when Portablr starts": "Αναζητά νέες εκδόσεις των AppImage κατά την εκκίνηση του Portablr"
 }

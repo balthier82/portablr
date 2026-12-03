@@ -34,6 +34,8 @@ pub struct Settings {
     pub portable_home: bool,
     pub portable_config: bool,
     pub show_prereleases: bool,
+    /// Look for newer versions of the library when the app starts.
+    pub check_updates: bool,
     /// Interface language code; `None` follows the system.
     pub language: Option<String>,
 }
@@ -49,6 +51,7 @@ impl Default for Settings {
             portable_home: false,
             portable_config: false,
             show_prereleases: false,
+            check_updates: true,
             language: None,
         }
     }

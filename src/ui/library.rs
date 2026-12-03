@@ -1,19 +1,26 @@
 //! The Library page: AppImages in the download folder, with run, app menu
 //! integration and delete actions.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 
-use super::context::{Context, spawn_blocking};
+use super::context::{Context, spawn, spawn_blocking};
 use super::downloads::launch;
 use crate::core::i18n::{tr, trf};
 use crate::core::integration::{self, Registry, Targets};
 use crate::core::library::{self, InstalledApp, format_size};
+use crate::core::origins::Origins;
+use crate::core::updates::{self, UpdatePlan};
+
+/// How many AppImages are checked for updates at the same time.
+const PARALLEL_CHECKS: usize = 4;
 
 pub struct LibraryPage {
     pub root: gtk::Stack,
@@ -25,6 +32,13 @@ pub struct LibraryPage {
     query: RefCell<String>,
     monitor: RefCell<Option<(PathBuf, gio::FileMonitor)>>,
     refresh_pending: RefCell<Option<glib::SourceId>>,
+    /// Newer versions found by the last check, by AppImage path.
+    updates: RefCell<HashMap<PathBuf, UpdatePlan>>,
+    checking: Cell<bool>,
+    checked_once: Cell<bool>,
+    check_button: gtk::Button,
+    check_spinner: gtk::Spinner,
+    update_all: gtk::Button,
 }
 
 impl LibraryPage {
@@ -55,8 +69,23 @@ impl LibraryPage {
         open_folder.set_tooltip_text(Some(tr("Open Folder")));
         open_folder.add_css_class("flat");
         open_folder.set_valign(gtk::Align::Center);
+        let check_button = gtk::Button::from_icon_name("view-refresh-symbolic");
+        check_button.set_tooltip_text(Some(tr("Check for Updates")));
+        check_button.add_css_class("flat");
+        check_button.set_valign(gtk::Align::Center);
+        let check_spinner = gtk::Spinner::new();
+        check_spinner.set_tooltip_text(Some(tr("Checking for updates…")));
+        check_spinner.set_valign(gtk::Align::Center);
+        check_spinner.set_visible(false);
+        let update_all = gtk::Button::with_label(tr("Update All"));
+        update_all.add_css_class("suggested-action");
+        update_all.set_valign(gtk::Align::Center);
+        update_all.set_visible(false);
         let header = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         header.append(&titles);
+        header.append(&update_all);
+        header.append(&check_spinner);
+        header.append(&check_button);
         header.append(&open_folder);
 
         let list = gtk::ListBox::new();
@@ -92,6 +121,24 @@ impl LibraryPage {
             query: RefCell::default(),
             monitor: RefCell::default(),
             refresh_pending: RefCell::default(),
+            updates: RefCell::default(),
+            checking: Cell::new(false),
+            checked_once: Cell::new(false),
+            check_button,
+            check_spinner,
+            update_all,
+        });
+        let weak = Rc::downgrade(&page);
+        page.check_button.connect_clicked(move |_| {
+            if let Some(page) = weak.upgrade() {
+                page.check_updates(true);
+            }
+        });
+        let weak = Rc::downgrade(&page);
+        page.update_all.connect_clicked(move |_| {
+            if let Some(page) = weak.upgrade() {
+                page.update_everything();
+            }
         });
 
         let target = context.clone();
@@ -182,6 +229,9 @@ impl LibraryPage {
                 if let Some(page) = weak.upgrade() {
                     page.apps.replace(apps);
                     page.rebuild();
+                    if !page.checked_once.get() && page.context.settings().check_updates {
+                        page.check_updates(false);
+                    }
                 }
             },
         );
@@ -189,6 +239,15 @@ impl LibraryPage {
 
     fn rebuild(self: &Rc<Self>) {
         self.list.remove_all();
+        {
+            // Forget updates of files that are gone or being replaced.
+            let apps = self.apps.borrow();
+            let downloads = &self.context.downloads;
+            self.updates.borrow_mut().retain(|path, _| {
+                apps.iter().any(|a| a.path == *path) && !downloads.is_updating(path)
+            });
+        }
+        self.update_all.set_visible(self.updates.borrow().len() > 1);
         let query = self.query.borrow().clone();
         let apps = self.apps.borrow();
         let mut shown = 0;
@@ -211,6 +270,13 @@ impl LibraryPage {
         let mut subtitle = format_size(app.size);
         if app.integrated {
             subtitle.push_str(&format!(" · {}", tr("In the app menu")));
+        }
+        let plan = self.updates.borrow().get(&app.path).cloned();
+        if let Some(plan) = &plan {
+            subtitle.push_str(&format!(
+                " · {}",
+                trf("Update available: {version}", &[("version", &plan.version)])
+            ));
         }
         let row = adw::ActionRow::builder()
             .title(&app.display_name)
@@ -237,6 +303,22 @@ impl LibraryPage {
             b.add_css_class("circular");
             b
         };
+        if plan.is_some() {
+            let update = gtk::Button::with_label(tr("Update"));
+            update.add_css_class("suggested-action");
+            update.set_valign(gtk::Align::Center);
+            row.add_suffix(&update);
+            let weak = Rc::downgrade(self);
+            let path = app.path.clone();
+            let name = app.display_name.clone();
+            update.connect_clicked(move |_| {
+                if let Some(page) = weak.upgrade() {
+                    if page.start_update(&path, &name) {
+                        page.updates_started(std::slice::from_ref(&name));
+                    }
+                }
+            });
+        }
         let run = button("media-playback-start-symbolic", tr("Run"));
         let menu = if app.integrated {
             button("list-remove-symbolic", tr("Remove from App Menu"))
@@ -276,6 +358,147 @@ impl LibraryPage {
             }
         });
         row
+    }
+
+    fn set_checking(&self, checking: bool) {
+        self.checking.set(checking);
+        self.check_button.set_sensitive(!checking);
+        self.check_spinner.set_visible(checking);
+        self.check_spinner.set_spinning(checking);
+    }
+
+    /// Looks for newer versions of every AppImage in the library.
+    fn check_updates(self: &Rc<Self>, manual: bool) {
+        if self.checking.get() {
+            return;
+        }
+        self.checked_once.set(true);
+        let paths: Vec<PathBuf> = self.apps.borrow().iter().map(|a| a.path.clone()).collect();
+        if paths.is_empty() {
+            if manual {
+                self.context.toast(tr("All AppImages are up to date"));
+            }
+            return;
+        }
+        self.set_checking(true);
+        let prereleases = self.context.settings().show_prereleases;
+        let weak = Rc::downgrade(self);
+        spawn(
+            async move {
+                let origins = tokio::task::spawn_blocking(Origins::load)
+                    .await
+                    .unwrap_or_default();
+                let limit = Arc::new(tokio::sync::Semaphore::new(PARALLEL_CHECKS));
+                let mut tasks = tokio::task::JoinSet::new();
+                for path in paths {
+                    let origin = origins.find(&path).cloned();
+                    let limit = limit.clone();
+                    tasks.spawn(async move {
+                        let _permit = limit.acquire_owned().await;
+                        let result = updates::check(path.clone(), origin, prereleases).await;
+                        (path, result.map_err(|e| e.to_string()))
+                    });
+                }
+                let mut results = Vec::new();
+                while let Some(joined) = tasks.join_next().await {
+                    if let Ok(result) = joined {
+                        results.push(result);
+                    }
+                }
+                results
+            },
+            move |results| {
+                let Some(page) = weak.upgrade() else { return };
+                page.set_checking(false);
+                let mut found = HashMap::new();
+                let mut failures = 0;
+                for (path, result) in results {
+                    match result {
+                        Ok(Some(plan)) => {
+                            found.insert(path, plan);
+                        }
+                        Ok(None) => {}
+                        Err(error) => {
+                            failures += 1;
+                            glib::g_warning!(
+                                "portablr",
+                                "cannot check {} for updates: {error}",
+                                path.display()
+                            );
+                        }
+                    }
+                }
+                let count = found.len();
+                page.updates.replace(found);
+                page.rebuild();
+                if count > 0 {
+                    let toast = adw::Toast::new(&trf(
+                        "Updates available: {count}",
+                        &[("count", &count.to_string())],
+                    ));
+                    toast.set_use_markup(false);
+                    toast.set_button_label(Some(tr("Show")));
+                    let target = page.context.clone();
+                    toast.connect_button_clicked(move |_| target.show_page("library"));
+                    page.context.toasts.add_toast(toast);
+                } else if manual && failures > 0 {
+                    page.context
+                        .toast(tr("Some AppImages could not be checked for updates"));
+                } else if manual {
+                    page.context.toast(tr("All AppImages are up to date"));
+                }
+            },
+        );
+    }
+
+    /// Queues the update of one AppImage. Returns whether it was queued.
+    fn start_update(self: &Rc<Self>, path: &PathBuf, name: &str) -> bool {
+        let Some(plan) = self.updates.borrow_mut().remove(path) else {
+            return false;
+        };
+        let settings = self.context.settings();
+        let targets = Targets {
+            applications_dir: settings.applications_dir,
+            icons_dir: settings.icons_dir,
+        };
+        self.context
+            .downloads
+            .start_update(plan, path.clone(), name, targets);
+        true
+    }
+
+    fn update_everything(self: &Rc<Self>) {
+        let apps: Vec<(PathBuf, String)> = self
+            .apps
+            .borrow()
+            .iter()
+            .filter(|a| self.updates.borrow().contains_key(&a.path))
+            .map(|a| (a.path.clone(), a.display_name.clone()))
+            .collect();
+        let started: Vec<String> = apps
+            .into_iter()
+            .filter(|(path, name)| self.start_update(path, name))
+            .map(|(_, name)| name)
+            .collect();
+        self.updates_started(&started);
+    }
+
+    fn updates_started(self: &Rc<Self>, names: &[String]) {
+        self.rebuild();
+        let text = match names {
+            [] => return,
+            [name] => trf("Updating “{name}”…", &[("name", name)]),
+            _ => trf(
+                "AppImages being updated: {count}",
+                &[("count", &names.len().to_string())],
+            ),
+        };
+        let toast = adw::Toast::new(&text);
+        toast.set_use_markup(false);
+        toast.set_button_label(Some(tr("Show")));
+        let target = self.context.clone();
+        toast.connect_button_clicked(move |_| target.show_page("downloads"));
+        self.context.toasts.add_toast(toast);
     }
 
     fn toggle_integration(
