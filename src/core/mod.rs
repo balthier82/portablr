@@ -20,3 +20,4 @@ pub mod paths;
 pub mod releases;
 pub mod runtime;
 pub mod settings;
+pub mod window_state;

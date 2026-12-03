@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::gio;
+use gtk::{gio, glib};
 
 use super::context::Context;
 use super::downloads::{DownloadsPage, Event};
@@ -13,17 +13,34 @@ use super::preferences;
 use crate::config::{APP_ID, APP_NAME, REPOSITORY, VERSION};
 use crate::core::download::DownloadState;
 use crate::core::i18n::{tr, trf};
+use crate::core::window_state::WindowState;
 
 pub fn build(app: &adw::Application) {
+    let geometry = WindowState::load();
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title(APP_NAME)
         .icon_name(APP_ID)
-        .default_width(1180)
-        .default_height(780)
+        .default_width(geometry.width)
+        .default_height(geometry.height)
+        .maximized(geometry.maximized)
         .width_request(360)
         .height_request(420)
         .build();
+    window.connect_close_request(|window| {
+        // The default size tracks the last unmaximized size, so it is the
+        // right value to restore even when the window is closed maximized.
+        let (width, height) = window.default_size();
+        let state = WindowState {
+            width,
+            height,
+            maximized: window.is_maximized(),
+        };
+        if let Err(error) = state.save() {
+            glib::g_warning!("portablr", "cannot save the window size: {error}");
+        }
+        glib::Propagation::Proceed
+    });
     let context = Context::new(app, &window);
 
     let explore = ExplorePage::new(&context);
