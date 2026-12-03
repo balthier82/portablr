@@ -266,6 +266,26 @@ fn appimage_type(path: &Path) -> Option<u8> {
 
 /// Runs `<appimage> --appimage-extract <pattern>` inside `root`'s parent.
 /// The process is killed if it does not finish in time.
+/// Packaging tools often place only symlinks at the top of the AppDir (for
+/// example `App.desktop -> usr/share/applications/App.desktop`). Extracting
+/// by pattern copies the link but not its target, so fetch the targets too.
+fn extract_link_targets(appimage: &Path, root: &Path, extension: &str) {
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().is_none_or(|e| e != extension) {
+            continue;
+        }
+        if let Ok(target) = fs::read_link(&path) {
+            if target.is_relative() {
+                extract(appimage, root, &target.to_string_lossy());
+            }
+        }
+    }
+}
+
 fn extract(appimage: &Path, root: &Path, pattern: &str) -> bool {
     let Some(work_dir) = root.parent() else {
         return false;
@@ -343,6 +363,7 @@ pub fn integrate(appimage: &Path, targets: &Targets) -> Result<IntegrationRecord
     let work = tempfile::Builder::new().prefix("portablr-").tempdir()?;
     let root = work.path().join("squashfs-root");
     extract(&appimage, &root, "*.desktop");
+    extract_link_targets(&appimage, &root, "desktop");
     let desktop_source = find_desktop_file(&root)
         .ok_or_else(|| Error::msg("the AppImage does not contain a desktop file"))?;
     let source = fs::read_to_string(&desktop_source)?;
